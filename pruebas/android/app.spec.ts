@@ -1,6 +1,7 @@
 import { expect, test, _android, type AndroidDevice, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { contestar, guardado } from '../navegador/ayudas.ts';
+import { contestar, guardado, terminarPractica } from '../navegador/ayudas.ts';
 
 const APP = 'io.github.bahamong.eduloop';
 const FOTOS = `${import.meta.dirname}/../../test-results/pantallas`;
@@ -155,4 +156,45 @@ test('el botón Atrás vuelve a la pantalla anterior y, en la pista, sale de la 
   await expect(p.locator('.velodromo')).toBeVisible();
   await atras();
   await expect.poll(enPantalla).toBe(false);
+});
+
+test('con una cuenta de verdad, lo hecho en el teléfono sin conexión llega a la nube', async () => {
+  test.skip(!process.env.NUBE, 'Falta la variable NUBE');
+  const dato = (n: string) => new RegExp(`${n}:\\s*["']([^"']+)`).exec(process.env.NUBE!)![1]!;
+  const google = async (servicio: string, cuerpo: object) => (await (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${servicio}?key=${dato('apiKey')}`, { method: 'POST', body: JSON.stringify({ ...cuerpo, returnSecureToken: true }), headers: { 'Content-Type': 'application/json' } })).json()) as { localId: string; idToken: string };
+  const correo = `prueba-${randomUUID()}@example.com`;
+  const clave = randomUUID();
+  await orden(`pm clear ${APP}`);
+  await orden('svc wifi disable');
+  await orden('svc data disable');
+  const p = await abrir();
+  await p.goto('https://localhost/#/practicar/proceso-b');
+  await terminarPractica(p);
+  const { puntos } = await guardado(p);
+  expect(puntos).toBeGreaterThan(0);
+  await orden('svc wifi enable');
+  await orden('svc data enable');
+  await expect.poll(() => p.evaluate(() => navigator.onLine), { timeout: 60_000 }).toBe(true);
+  await p.goto('https://localhost/#/cuenta');
+  await p.getByText('Crear cuenta', { exact: true }).first().click();
+  await p.getByLabel('Correo').fill(correo);
+  await p.getByLabel(/^Contraseña/).fill(clave);
+  await p.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  try {
+    await expect(p.getByText('Todo está sincronizado.')).toBeVisible({ timeout: 30_000 });
+    await foto('cuenta');
+    // Como lo leería otro equipo que entra con la misma cuenta.
+    const { localId, idToken } = await google('signInWithPassword', { email: correo, password: clave });
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${dato('projectId')}/databases/(default)/documents/progresos/${localId}`, { headers: { Authorization: `Bearer ${idToken}` } });
+    const enLaNube = JSON.parse(((await r.json()) as { fields: { datos: { stringValue: string } } }).fields.datos.stringValue) as { puntos: number; lecciones: object };
+    expect(enLaNube.puntos).toBe(puntos);
+    expect(enLaNube.lecciones).toHaveProperty('proceso-b');
+  } finally {
+    await p.getByRole('button', { name: 'Borrar la cuenta' }).click();
+    const d = p.getByRole('dialog', { name: '¿Borrar tu cuenta?' });
+    await d.getByLabel(/^Contraseña/).fill(clave);
+    await d.getByRole('button', { name: 'Borrar la cuenta' }).click();
+    await expect(p.getByText('Se borró la cuenta con todo lo que guardaba.')).toBeVisible({ timeout: 30_000 });
+  }
+  await cerrar();
 });
