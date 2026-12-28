@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { combinar, estadoNuevo, sanear, type Estado } from '../nucleo/estado.ts';
 import { vidasAlDia } from '../nucleo/vidas.ts';
-import { modo } from '../plataforma/modo.ts';
+import { modo, nativo } from '../plataforma/modo.ts';
 import { Aviso } from '../nucleo/aviso.ts';
 
 const CLAVE = 'eduloop';
@@ -26,6 +26,9 @@ let problema: '' | 'sin-guardar' | 'recuperado' | 'danado' = '';
 let espejo: ((t: string) => void) | null = null;
 /** Al abrir no había nada que se pudiera leer: si hay copia en el teléfono, manda la copia. */
 let vacio = false;
+/** Cuenta cada guardado en las apps, para saber cuál es más nuevo: el del navegador interno o la copia. */
+let serie = 0;
+let alAbrir: Estado = actual;
 const oyentes = new Set<() => void>();
 let vuelta = 0;
 const avisar = () => {
@@ -42,8 +45,16 @@ function interpretar(t: string | null): Estado | null {
   }
 }
 
+function serieDe(t: string | null): number {
+  try {
+    return Number(JSON.parse(t ?? '{}').serie) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 function guardar(): void {
-  const t = JSON.stringify(actual);
+  const t = JSON.stringify(nativo ? { ...actual, serie: ++serie } : actual);
   try {
     medio.escribir(CLAVE, t);
     if (problema === 'sin-guardar') problema = '';
@@ -62,6 +73,7 @@ export function iniciar(otroMedio?: Medio): void {
     problema = 'sin-guardar';
   }
   const leido = interpretar(texto);
+  serie = serieDe(texto);
   vacio = !leido;
   if (leido) {
     actual = leido;
@@ -87,6 +99,7 @@ export function iniciar(otroMedio?: Medio): void {
     guardar();
   }
   actual = { ...actual, vidas: vidasAlDia(actual.vidas, Date.now()) };
+  alAbrir = actual;
   addEventListener('storage', (ev) => {
     if (ev.key !== CLAVE && ev.key !== null) return;
     // Otra pestaña guardó: se usa lo suyo. Si borró todo, se empieza de cero también aquí.
@@ -135,12 +148,22 @@ export function leerArchivo(texto: string): Estado {
 export const sumarProgreso = (otro: Estado) => cambiar((e) => combinar(e, otro));
 export const empezarDeCero = () => cambiar((e) => ({ ...estadoNuevo(), ajustes: e.ajustes }));
 
+/**
+ * La copia manda si el navegador interno perdió los datos o quedó atrás: escribe a disco con unos segundos
+ * de demora, y si el sistema cierra la app de golpe se pierde lo último.
+ */
 export function conectarEspejo(escribir: (t: string) => void, texto: string | null): void {
   espejo = escribir;
-  const copia = vacio ? interpretar(texto) : null;
-  if (!copia) return escribir(JSON.stringify(actual));
+  const serieCopia = serieDe(texto);
+  const copia = vacio || serieCopia > serie ? interpretar(texto) : null;
+  if (!copia) return escribir(JSON.stringify({ ...actual, serie }));
+  serie = Math.max(serie, serieCopia);
   vacio = false;
   if (problema === 'danado') problema = 'recuperado';
-  // La copia llega un momento después de abrir: lo que se alcanzó a hacer se suma, no se pierde ni la pisa.
-  cambiar((ahora) => ({ ...combinar(copia, ahora), sesion: ahora.sesion ?? copia.sesion, vidas: vidasAlDia(copia.vidas, Date.now()) }));
+  cambiar((ahora) => ({
+    // Llega un momento después de abrir: lo que se alcanzó a hacer se suma, no se pierde ni la pisa.
+    ...(ahora === alAbrir ? copia : combinar(copia, ahora)),
+    sesion: ahora.sesion === alAbrir.sesion ? copia.sesion : ahora.sesion,
+    vidas: vidasAlDia(copia.vidas, Date.now()),
+  }));
 }

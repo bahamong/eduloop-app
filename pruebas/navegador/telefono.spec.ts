@@ -144,3 +144,21 @@ test('si se empezó de cero, la copia vieja no revive', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => JSON.parse(window.telefono.copia.eduloop!).puntos)).toBe(0);
   await expect(page.locator('.c-puntos')).toContainText('0');
 });
+
+test('si el sistema cerró la app de golpe, vale lo último que se hizo', async ({ page }) => {
+  const nuevo = estadoNuevo();
+  const viejo = { ...nuevo, serie: 5, puntos: 10, lecciones: lecciones('modelos-b'), ajustes: { ...nuevo.ajustes, aviso: '19:00' } };
+  await conTelefono(page, { copia: { eduloop: JSON.stringify({ ...viejo, serie: 7, puntos: 30, ajustes: nuevo.ajustes }) } });
+  await abrirCon(page, viejo, '#/ajustes');
+  await expect(page.locator('.c-puntos')).toContainText('30');
+  await expect(page.getByLabel('Recordarme practicar')).not.toBeChecked();
+  expect(await guardado(page)).toMatchObject({ puntos: 30, serie: 8 });
+});
+
+test('una copia atrasada no devuelve el avance a un punto anterior', async ({ page }) => {
+  const e = { ...estadoNuevo(), lecciones: lecciones('modelos-b') };
+  await conTelefono(page, { copia: { eduloop: JSON.stringify({ ...e, serie: 3, puntos: 10 }) } });
+  await abrirCon(page, { ...e, serie: 9, puntos: 50 } as typeof e);
+  await expect.poll(() => page.evaluate(() => JSON.parse(window.telefono.copia.eduloop!))).toMatchObject({ puntos: 50, serie: 9 });
+  await expect(page.locator('.c-puntos')).toContainText('50');
+});

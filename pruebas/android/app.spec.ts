@@ -95,7 +95,7 @@ test('al cerrarla y volver a abrir sigue el avance, aunque el sistema haya vacia
 
 test('el recordatorio diario queda programado en el teléfono y se puede quitar', async () => {
   await orden(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
-  const p = await abrir();
+  let p = await abrir();
   await p.goto('https://localhost/#/ajustes');
   const programados = async () => (await orden('dumpsys alarm')).split('\n').filter((l) => /(RTC|ELAPSED).*#/.test(l) && l.includes(APP)).length;
   const antes = await programados();
@@ -108,6 +108,11 @@ test('el recordatorio diario queda programado en el teléfono y se puede quitar'
   await p.getByLabel('Recordarme practicar').click();
   await expect(p.getByLabel('Hora')).toHaveCount(0);
   await expect.poll(programados).toBe(antes);
+  // Cierre forzado enseguida: el navegador interno aún no ha escrito a disco.
+  await cerrar();
+  p = await abrir();
+  await p.goto('https://localhost/#/ajustes');
+  await expect(p.getByLabel('Recordarme practicar')).not.toBeChecked();
   await cerrar();
 });
 

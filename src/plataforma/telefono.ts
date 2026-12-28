@@ -23,9 +23,19 @@ export async function conectarTelefono(): Promise<void> {
   new MutationObserver(barras).observe(document.documentElement, { attributeFilter: ['data-tema'] });
   barras();
   const { value } = await Preferences.get({ key: 'eduloop' });
-  let espera = 0;
-  conectarEspejo((t) => {
-    clearTimeout(espera);
-    espera = window.setTimeout(() => void Preferences.set({ key: 'eduloop', value: t }), 400);
-  }, value);
+  // De a una escritura: si llegan varias mientras tanto, solo importa la última.
+  let pendiente = '';
+  let escribiendo = false;
+  const escribir = async (t: string) => {
+    pendiente = t;
+    if (escribiendo) return;
+    escribiendo = true;
+    while (pendiente) {
+      const value = pendiente;
+      pendiente = '';
+      await Preferences.set({ key: 'eduloop', value }).catch(() => {});
+    }
+    escribiendo = false;
+  };
+  conectarEspejo((t) => void escribir(t), value);
 }
