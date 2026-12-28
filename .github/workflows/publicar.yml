@@ -82,11 +82,15 @@ jobs:
         with:
           name: sitio
           path: dist
+      # Con el número de intento en el nombre, repetir la corrida no choca con el paquete anterior.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: pagina-${{ github.run_attempt }}
           path: dist
       - id: pagina
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: pagina-${{ github.run_attempt }}
 
   revisar:
     name: Revisar el sitio publicado
