@@ -2,7 +2,7 @@ name: Apps de Android e iOS
 on:
   push:
     branches: [main]
-    paths: [src/**, contenido/**, public/**, android/**, ios/**, index.html, package*.json, capacitor.config.ts, vite.config.ts, pruebas/android/**, .github/workflows/apps.yml]
+    paths: [src/**, contenido/**, public/**, android/**, ios/**, index.html, package*.json, capacitor.config.ts, vite.config.ts, pruebas/android/**, herramientas/probar-ios.sh, .github/workflows/apps.yml]
   workflow_dispatch:
 
 permissions:

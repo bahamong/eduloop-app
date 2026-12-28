@@ -12,9 +12,11 @@ todos = [d for r, l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' 
 print(todos[-1]['udid'])")
 xcrun simctl boot "$EQUIPO"
 xcrun simctl bootstatus "$EQUIPO" -b > /dev/null
-xcrun simctl install "$EQUIPO" "$APP"
 
 revisar() { # nombre de la captura
+  # Instalación limpia cada vez: si quedaran datos de antes, parecería que ya arrancó.
+  xcrun simctl uninstall "$EQUIPO" "$ID" 2> /dev/null || true
+  xcrun simctl install "$EQUIPO" "$APP"
   xcrun simctl launch "$EQUIPO" "$ID"
   local datos archivo
   datos=$(xcrun simctl get_app_container "$EQUIPO" "$ID" data)
@@ -22,7 +24,7 @@ revisar() { # nombre de la captura
   for _ in $(seq 1 30); do
     # El progreso solo aparece aquí si la página cargó y habló con la parte nativa.
     if plutil -p "$archivo" 2> /dev/null | grep -q 'CapacitorStorage.eduloop'; then
-      sleep 3
+      sleep 6
       xcrun simctl io "$EQUIPO" screenshot "$FOTOS/ios-$1.png"
       xcrun simctl terminate "$EQUIPO" "$ID"
       return 0
