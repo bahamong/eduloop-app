@@ -40,6 +40,9 @@ async function contrasteDeLaHora(p: Page): Promise<number> {
 test.beforeAll(async () => {
   mkdirSync(FOTOS, { recursive: true });
   [equipo] = (await _android.devices()) as [AndroidDevice];
+  // Las apps de fábrica del emulador se traban al arrancar y su aviso queda encima de EduLoop.
+  await orden('settings put global hide_error_dialogs 1');
+  await orden('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
   await equipo.installApk(process.env.APK!);
 });
 test.afterAll(() => equipo?.close());
@@ -100,6 +103,7 @@ test('el recordatorio diario queda programado en el teléfono y se puede quitar'
   await expect(p.getByLabel('Hora')).toHaveValue('19:00');
   await expect(p.getByRole('alert')).toHaveText('');
   await expect.poll(programados).toBeGreaterThan(antes);
+  expect(await enPantalla()).toBe(true);
   await foto('ajustes');
   await p.getByLabel('Recordarme practicar').click();
   await expect(p.getByLabel('Hora')).toHaveCount(0);

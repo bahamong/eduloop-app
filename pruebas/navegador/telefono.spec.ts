@@ -4,7 +4,7 @@ import { estadoNuevo } from '../../src/nucleo/estado.ts';
 
 /** Teléfono simulado: responde como la parte nativa y anota lo que la app le pide. En `pruebas/android` se usa uno completo. */
 interface Telefono {
-  avisos: { id: number; schedule: { on: { hour: number; minute: number } } }[];
+  avisos: { id: number; isExactNotification?: boolean; schedule: { on: { hour: number; minute: number } } }[];
   permiso: string;
   barras: string;
   salio: boolean;
@@ -65,6 +65,8 @@ test('el recordatorio se programa a la hora elegida y se quita', async ({ page }
   await expect(page.getByLabel('Hora')).toHaveValue('19:00');
   await page.getByLabel('Hora').fill('06:30');
   await expect.poll(() => page.evaluate(() => window.telefono.avisos.map((a) => a.schedule.on))).toEqual([{ hour: 6, minute: 30 }]);
+  // Con alarma exacta, Android sacaría a la persona de la app a pedirle otro permiso.
+  expect(await page.evaluate(() => window.telefono.avisos[0]!.isExactNotification)).toBe(false);
   await page.getByLabel('Recordarme practicar').click();
   await expect(page.getByLabel('Hora')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.telefono.avisos)).toEqual([]);

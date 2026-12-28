@@ -5,7 +5,7 @@ import type { Ajustes as TAjustes, Estado } from '../nucleo/estado.ts';
 import { avanceTotal } from '../nucleo/progreso.ts';
 import { indice } from '../estado/curso.ts';
 import { entregar, reducirFoto } from '../plataforma/archivos.ts';
-import { modo, nativo } from '../plataforma/modo.ts';
+import { modo, nativo, plataforma } from '../plataforma/modo.ts';
 import { programarAviso } from '../plataforma/avisos.ts';
 import { alPoderInstalar, instalar, yaInstalada } from '../plataforma/instalar.ts';
 import { Dialogo, plural, Titulo } from '../componentes/basicos.tsx';
@@ -108,7 +108,7 @@ export function Ajustes() {
             <Interruptor
               si={a.aviso !== ''}
               texto="Recordarme practicar"
-              ayuda="Una notificación al día, creada en este equipo."
+              ayuda={`Una notificación al día, creada en este equipo.${plataforma === 'android' ? ' Puede llegar con unos minutos de retraso.' : ''}`}
               al={(v) =>
                 intentar(async () => {
                   const hora = v ? '19:00' : '';
