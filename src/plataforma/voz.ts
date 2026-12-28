@@ -1,4 +1,5 @@
 import { nativo } from './modo.ts';
+import { Aviso } from '../nucleo/aviso.ts';
 
 /** Lectura en voz alta con la voz del equipo. */
 export interface Voz {
@@ -17,12 +18,12 @@ async function vozNativa(): Promise<Voz> {
   for (const l of ['es-US', 'es-MX', 'es-ES']) {
     if (!lang && (await TextToSpeech.isLanguageSupported({ lang: l }).catch(() => ({ supported: false }))).supported) lang = l;
   }
-  if (!lang) throw new Error(SIN_VOZ);
+  if (!lang) throw new Aviso(SIN_VOZ);
   return {
     enInternet: false,
     hablar: (text) =>
       TextToSpeech.speak({ text, lang, rate: 1 }).catch(() => {
-        throw new Error(SE_CORTO);
+        throw new Aviso(SE_CORTO);
       }),
     callar: () => void TextToSpeech.stop(),
   };
@@ -41,12 +42,12 @@ function voces(): Promise<SpeechSynthesisVoice[]> {
 
 export async function prepararVoz(): Promise<Voz> {
   if (nativo) return vozNativa();
-  if (!('speechSynthesis' in window)) throw new Error('Este navegador no puede leer en voz alta. Prueba con Chrome, Edge o Safari.');
+  if (!('speechSynthesis' in window)) throw new Aviso('Este navegador no puede leer en voz alta. Prueba con Chrome, Edge o Safari.');
   const es = (await voces()).filter((v) => v.lang.toLowerCase().startsWith('es'));
   // Primero una voz del propio equipo, y de Latinoamérica si la hay.
   const nota = (v: SpeechSynthesisVoice) => (v.localService ? 10 : 0) + (/[-_](419|CO|MX|US|AR|CL|PE)/i.test(v.lang) ? 1 : 0);
   const voz = es.sort((a, b) => nota(b) - nota(a))[0];
-  if (!voz) throw new Error(SIN_VOZ);
+  if (!voz) throw new Aviso(SIN_VOZ);
   return {
     enInternet: !voz.localService,
     hablar: (texto) =>
@@ -55,7 +56,7 @@ export async function prepararVoz(): Promise<Voz> {
         u.voice = voz;
         u.lang = voz.lang;
         u.onend = () => bien();
-        u.onerror = (ev) => (ev.error === 'canceled' || ev.error === 'interrupted' ? bien() : mal(new Error(SE_CORTO)));
+        u.onerror = (ev) => (ev.error === 'canceled' || ev.error === 'interrupted' ? bien() : mal(new Aviso(SE_CORTO)));
         speechSynthesis.speak(u);
       }),
     callar: () => speechSynthesis.cancel(),

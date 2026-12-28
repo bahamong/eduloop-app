@@ -65,25 +65,39 @@ function primeraCarga(): Plugin {
     name: 'primera-carga',
     apply: 'build',
     enforce: 'post',
-    generateBundle(_, paquete) {
-      const html = paquete['index.html'];
-      if (html?.type !== 'asset') return;
-      let texto = String(html.source);
-      for (const [nombre, a] of Object.entries(paquete)) {
-        if (a.type !== 'asset' || !nombre.endsWith('.css') || !texto.includes(nombre)) continue;
-        // Dentro del HTML las rutas son relativas a la raíz, no a la carpeta del CSS.
-        const css = String(a.source).replace(/url\((['"]?)(?:\.\/)?([\w.-]+\.woff2)\1\)/g, 'url(./recursos/$2)');
-        texto = texto.replace(new RegExp(`\\s*<link rel="stylesheet"[^>]*${nombre.replace(/[.]/g, '\\.')}">`), () => `\n<style>${css}</style>`);
-        delete paquete[nombre];
-      }
-      if (!process.env.APP) texto = texto.replace('<meta charset="utf-8" />', (m) => `${m}\n    ${permisos(texto)}`);
-      html.source = texto;
-      // Lo que solo usan las apps del teléfono no se guarda en el navegador.
-      const deApps = new Set(Object.values(paquete).flatMap((p) => (p.type === 'chunk' && p.moduleIds.some((id) => id.includes('/@capacitor')) ? [p.fileName] : [])));
-      const archivos = ['./', ...Object.keys(paquete).filter((n) => n !== 'index.html' && !n.endsWith('.map') && !n.includes('opendyslexic') && !deApps.has(n)), 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
-      const version = createHash('sha256').update(texto).update(archivos.join()).digest('hex').slice(0, 12);
-      const sw = readFileSync(`${RAIZ}/src/sw.js`, 'utf8').replace('__VERSION__', version).replace('__ARCHIVOS__', JSON.stringify(archivos));
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
+    // Después de Vite, que en su propio paso anota qué archivos precarga cada trozo.
+    generateBundle: {
+      order: 'post',
+      handler(_, paquete) {
+        const html = paquete['index.html'];
+        if (html?.type !== 'asset') return;
+        let texto = String(html.source);
+        for (const [nombre, a] of Object.entries(paquete)) {
+          if (a.type !== 'asset' || !nombre.endsWith('.css') || !texto.includes(nombre)) continue;
+          // Dentro del HTML las rutas son relativas a la raíz, no a la carpeta del CSS.
+          const css = String(a.source).replace(/url\((['"]?)(?:\.\/)?([\w.-]+\.woff2)\1\)/g, 'url(./recursos/$2)');
+          texto = texto.replace(new RegExp(`\\s*<link rel="stylesheet"[^>]*${nombre.replace(/[.]/g, '\\.')}">`), () => `\n<style>${css}</style>`);
+          delete paquete[nombre];
+          // Los trozos que lo precargaban ya lo tienen en la página: apuntan al programa, que también está cargado.
+          const estilos = nombre.split('/').pop()!;
+          const programa = Object.values(paquete).find((p) => p.type === 'chunk' && p.isEntry)!.fileName.split('/').pop()!;
+          for (const p of Object.values(paquete)) if (p.type === 'chunk') p.code = p.code.replaceAll(estilos, programa);
+        }
+        if (!process.env.APP) texto = texto.replace('<meta charset="utf-8" />', (m) => `${m}\n    ${permisos(texto)}`);
+        html.source = texto;
+        // Lo que solo usan las apps del teléfono no se guarda en el navegador.
+        const deApps = new Set(Object.values(paquete).flatMap((p) => (p.type === 'chunk' && p.moduleIds.some((id) => id.includes('/@capacitor')) ? [p.fileName] : [])));
+        const archivos = ['./', ...Object.keys(paquete).filter((n) => n !== 'index.html' && !n.endsWith('.map') && !n.includes('opendyslexic') && !deApps.has(n)), 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
+        const version = createHash('sha256').update(texto).update(archivos.join()).digest('hex').slice(0, 12);
+        const sw = readFileSync(`${RAIZ}/src/sw.js`, 'utf8').replace('__VERSION__', version).replace('__ARCHIVOS__', JSON.stringify(archivos));
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
+        for (const p of Object.values(paquete)) {
+          if (p.type !== 'chunk') continue;
+          for (const [, n] of p.code.matchAll(/["'`]\.\/([\w.-]+\.(?:js|css|woff2))["'`]/g)) {
+            if (n !== 'sw.js' && !paquete[`recursos/${n}`]) this.error(`${p.fileName} usa ${n}, que no quedó en el sitio`);
+          }
+        }
+      },
     },
   };
 }

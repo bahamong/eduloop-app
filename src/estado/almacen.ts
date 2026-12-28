@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { combinar, estadoNuevo, sanear, type Estado } from '../nucleo/estado.ts';
 import { vidasAlDia } from '../nucleo/vidas.ts';
 import { modo } from '../plataforma/modo.ts';
+import { Aviso } from '../nucleo/aviso.ts';
 
 const CLAVE = 'eduloop';
 const RESPALDO = 'eduloop-respaldo';
@@ -23,8 +24,14 @@ let actual: Estado = estadoNuevo();
 let problema: '' | 'sin-guardar' | 'recuperado' | 'danado' = '';
 /** Copia extra en las apps, por si el sistema borra los datos del navegador interno. */
 let espejo: ((t: string) => void) | null = null;
+/** Al abrir no había nada que se pudiera leer: si hay copia en el teléfono, manda la copia. */
+let vacio = false;
 const oyentes = new Set<() => void>();
-const avisar = () => oyentes.forEach((f) => f());
+let vuelta = 0;
+const avisar = () => {
+  vuelta++;
+  oyentes.forEach((f) => f());
+};
 
 function interpretar(t: string | null): Estado | null {
   if (!t) return null;
@@ -55,6 +62,7 @@ export function iniciar(otroMedio?: Medio): void {
     problema = 'sin-guardar';
   }
   const leido = interpretar(texto);
+  vacio = !leido;
   if (leido) {
     actual = leido;
     if (modo !== 'aula') {
@@ -75,6 +83,7 @@ export function iniciar(otroMedio?: Medio): void {
     }
     problema = copia ? 'recuperado' : 'danado';
     if (copia) actual = copia;
+    vacio = !copia;
     guardar();
   }
   actual = { ...actual, vidas: vidasAlDia(actual.vidas, Date.now()) };
@@ -104,9 +113,12 @@ export function cambiar(f: (e: Estado) => Estado): Estado {
 
 export function usarEstado(): Estado {
   const [, tocar] = useState(0);
+  const pintada = vuelta;
   useEffect(() => {
     const f = () => tocar((n) => n + 1);
     oyentes.add(f);
+    // Cambió entre pintar y empezar a escuchar: ese aviso se perdió.
+    if (pintada !== vuelta) f();
     return () => void oyentes.delete(f);
   }, []);
   return actual;
@@ -117,7 +129,7 @@ export const exportar = (): string => JSON.stringify({ app: 'EduLoop', ...actual
 /** Lee un archivo exportado. Lanza un mensaje para la persona si no sirve. */
 export function leerArchivo(texto: string): Estado {
   const e = interpretar(texto);
-  if (!e) throw new Error('Ese archivo no es un progreso de EduLoop, o es de una versión más nueva. Busca uno que termine en .eduloop.json.');
+  if (!e) throw new Aviso('Ese archivo no es un progreso de EduLoop, o es de una versión más nueva. Busca uno que termine en .eduloop.json.');
   return e;
 }
 export const sumarProgreso = (otro: Estado) => cambiar((e) => combinar(e, otro));
@@ -125,7 +137,10 @@ export const empezarDeCero = () => cambiar((e) => ({ ...estadoNuevo(), ajustes: 
 
 export function conectarEspejo(escribir: (t: string) => void, texto: string | null): void {
   espejo = escribir;
-  const copia = interpretar(texto);
-  if (copia && !Object.keys(actual.preguntas).length && !Object.keys(actual.lecciones).length) cambiar(() => copia);
-  else escribir(JSON.stringify(actual));
+  const copia = vacio ? interpretar(texto) : null;
+  if (!copia) return escribir(JSON.stringify(actual));
+  vacio = false;
+  if (problema === 'danado') problema = 'recuperado';
+  // La copia llega un momento después de abrir: lo que se alcanzó a hacer se suma, no se pierde ni la pisa.
+  cambiar((ahora) => ({ ...combinar(copia, ahora), sesion: ahora.sesion ?? copia.sesion, vidas: vidasAlDia(copia.vidas, Date.now()) }));
 }

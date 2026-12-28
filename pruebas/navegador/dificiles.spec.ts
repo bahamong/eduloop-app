@@ -213,3 +213,20 @@ test('la foto se reduce en el propio equipo antes de guardarla', async ({ page }
   await entrada.setInputFiles({ name: 'mal.png', mimeType: 'image/png', buffer: Buffer.from('no soy una foto') });
   await expect(page.getByRole('alert')).toContainText('Prueba con una foto JPG o PNG');
 });
+
+test('cuando el equipo cambia a modo oscuro se respeta lo que la persona eligió', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await abrirCon(page, {}, '#/ajustes');
+  await page.getByText('Claro', { exact: true }).click();
+  await page.getByLabel('Alto contraste').click();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-contraste');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForFunction(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  await expect(html).toHaveAttribute('data-tema', 'claro');
+  await expect(html).toHaveAttribute('data-contraste');
+  await page.getByText('Como el equipo', { exact: true }).click();
+  await expect(html).toHaveAttribute('data-tema', 'oscuro');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html).toHaveAttribute('data-tema', 'claro');
+});

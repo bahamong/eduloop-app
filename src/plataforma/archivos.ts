@@ -1,4 +1,5 @@
 import { nativo } from './modo.ts';
+import { Aviso } from '../nucleo/aviso.ts';
 
 /** Entrega un archivo de texto: descarga en el navegador, menú de compartir en las apps. */
 export async function entregar(nombre: string, texto: string): Promise<void> {
@@ -23,7 +24,7 @@ export async function entregar(nombre: string, texto: string): Promise<void> {
 
 /** Recorta la foto al centro y la reduce a 128 px, para que no pese ni salga del equipo. */
 export async function reducirFoto(archivo: File): Promise<string> {
-  const no = new Error('No se pudo leer esa imagen. Prueba con una foto JPG o PNG.');
+  const no = new Aviso('No se pudo leer esa imagen. Prueba con una foto JPG o PNG.');
   if (!archivo.type.startsWith('image/')) throw no;
   const img = await createImageBitmap(archivo).catch(() => {
     throw no;

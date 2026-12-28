@@ -6,3 +6,7 @@ playwright-report/
 .env*
 *.log
 .DS_Store
+*.p12
+*.jks
+*.keystore
+firma-android.txt

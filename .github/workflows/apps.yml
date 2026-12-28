@@ -54,6 +54,7 @@ jobs:
         if: always()
         run: |
           pip3 install --quiet --break-system-packages pillow
+          "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | tail -1)/sdkmanager" --list 2> /dev/null | grep -oE 'system-images;android-3[6-9][^ ]*;google_apis;x86_64' | sort -u || true
           python3 - <<'PY'
           import base64, glob, io
           from PIL import Image

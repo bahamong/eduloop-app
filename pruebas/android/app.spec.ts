@@ -16,6 +16,26 @@ async function abrir(): Promise<Page> {
 const cerrar = () => orden(`am force-stop ${APP}`);
 const atras = () => orden('input keyevent KEYCODE_BACK');
 const foto = (nombre: string) => equipo.screenshot({ path: `${FOTOS}/android-${nombre}.png` });
+const enPantalla = async () => (await orden('dumpsys window | grep mCurrentFocus')).includes(APP);
+/** Mayor contraste entre el fondo de la franja de arriba y lo que se dibuja en ella: la hora, la red, la batería. */
+async function contrasteDeLaHora(p: Page): Promise<number> {
+  const png = (await equipo.screenshot()).toString('base64');
+  return p.evaluate(async (png) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${png}`;
+    await im.decode();
+    const ancho = im.width;
+    const alto = Math.round(20 * devicePixelRatio);
+    const c = Object.assign(document.createElement('canvas'), { width: ancho, height: alto }).getContext('2d')!;
+    c.drawImage(im, 0, -Math.round(12 * devicePixelRatio));
+    const d = c.getImageData(0, 0, ancho, alto).data;
+    const luz = (i: number) => [0.2126, 0.7152, 0.0722].reduce((s, k, j) => s + k * ((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))(d[i + j]! / 255), 0);
+    const fondo = luz((Math.floor(ancho / 4) + 2 * ancho) * 4);
+    let mayor = 1;
+    for (let i = 0; i < d.length; i += 4) mayor = Math.max(mayor, (Math.max(luz(i), fondo) + 0.05) / (Math.min(luz(i), fondo) + 0.05));
+    return mayor;
+  }, png);
+}
 
 test.beforeAll(async () => {
   mkdirSync(FOTOS, { recursive: true });
@@ -26,6 +46,7 @@ test.afterAll(() => equipo?.close());
 test.afterEach(async ({}, info) => {
   if (info.status === info.expectedStatus) return;
   await foto(`fallo-${info.line}`);
+  console.log(await orden('dumpsys webviewupdate | grep -i current'));
   console.log(await orden("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow'"));
   console.log((await orden('logcat -d -t 1500')).split('\n').filter((l) => /capacitor|chromium|InputDispatcher|ANR|WindowManager.*(focus|Focus)/i.test(l)).slice(-60).join('\n'));
 });
@@ -36,6 +57,11 @@ test('abre sin red y deja practicar', async () => {
   const p = await abrir();
   await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');
   await foto('inicio');
+  await expect.poll(enPantalla).toBe(true);
+  await p.getByRole('link', { name: 'Empezar la lección 1' }).click();
+  await expect(p.getByRole('heading', { level: 1 })).toHaveText('Qué es el ciclo de vida');
+  await atras();
+  await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');
   await p.goto('https://localhost/#/practicar/proceso-b');
   for (let i = 0; i < 3; i++) {
     await contestar(p);
@@ -52,11 +78,12 @@ test('al cerrarla y volver a abrir sigue el avance, aunque el sistema haya vacia
   let p = await abrir();
   expect((await guardado(p)).puntos).toBe(30);
   await expect(p.getByRole('link', { name: 'Retomar' })).toBeVisible();
-  await p.evaluate(() => {
-    localStorage.clear();
-    Object.defineProperty(Storage.prototype, 'setItem', { value: () => {} });
-  });
   await cerrar();
+  // El emulador deja actuar como administrador: se borran los datos del navegador interno, no los de la app.
+  const interno = `/data/data/${APP}/app_webview`;
+  expect(await orden(`su 0 ls ${interno}`)).toContain('Default');
+  await orden(`su 0 rm -rf ${interno}`);
+  expect(await orden(`su 0 ls ${interno} 2>&1`)).toContain('No such file');
   p = await abrir();
   await expect(p.locator('.c-puntos')).toContainText('30');
   await foto('retomar');
@@ -85,6 +112,7 @@ test('en tema oscuro nada queda debajo de las barras del teléfono', async () =>
   await p.goto('https://localhost/#/ajustes');
   await p.getByText('Oscuro', { exact: true }).click();
   await expect(p.locator('html')).toHaveAttribute('data-tema', 'oscuro');
+  await expect.poll(() => contrasteDeLaHora(p)).toBeGreaterThan(4.5);
   await foto('oscuro');
   const { arriba, abajo, alto } = await p.evaluate(() => {
     const px = (v: string) => {
@@ -106,13 +134,12 @@ test('en tema oscuro nada queda debajo de las barras del teléfono', async () =>
 
 test('el botón Atrás vuelve a la pantalla anterior y, en la pista, sale de la app', async () => {
   const p = await abrir();
-  const enPantalla = async () => (await orden('dumpsys window | grep mCurrentFocus')).includes(APP);
   await expect.poll(enPantalla).toBe(true);
   await p.goto('https://localhost/#/');
   await p.getByRole('navigation').getByRole('link', { name: 'Glosario' }).click();
   await expect(p.getByRole('heading', { level: 1 })).toHaveText('Glosario');
   await atras();
-  await expect(p.locator('.pista-dibujo').first()).toBeVisible();
+  await expect(p.locator('.velodromo')).toBeVisible();
   await atras();
   await expect.poll(enPantalla).toBe(false);
 });

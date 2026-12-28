@@ -28,7 +28,7 @@ El avance que se ve en las capturas es un ejemplo.
 |---|---|
 | Navegador | Abre [bahamong.github.io/eduloop-app](https://bahamong.github.io/eduloop-app/). |
 | iPhone y iPad | Ábrela en Safari, toca **Compartir** y luego **Agregar a inicio**. |
-| Android | En Chrome, menú y **Instalar aplicación**. También hay un archivo APK en [Releases](https://github.com/bahamong/eduloop-app/releases). |
+| Android | En Chrome, menú y **Instalar aplicación**. Los archivos APK se publican en [Releases](https://github.com/bahamong/eduloop-app/releases). |
 | Moodle u otra aula virtual | Sube el [paquete SCORM 1.2](https://bahamong.github.io/eduloop-app/eduloop-scorm-1.2.zip). Guarda el avance de cada estudiante y entrega la nota del examen. |
 
 ## Tus datos

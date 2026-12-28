@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { olvidarProblema, usarEstado, verProblema } from './estado/almacen.ts';
+import { olvidarProblema, usarEstado, ver, verProblema } from './estado/almacen.ts';
 import { indice } from './estado/curso.ts';
 import { usarRuta, type Vista } from './estado/rutas.ts';
 import { racha } from './nucleo/progreso.ts';
@@ -94,7 +94,7 @@ export function App() {
   const { vista, id } = usarRuta();
   const [enRonda, ponerEnRonda] = useState(false);
   useEffect(() => vestir(e.ajustes), [e.ajustes]);
-  useEffect(() => seguirSistema(() => vestir(e.ajustes)), []);
+  useEffect(() => seguirSistema(() => vestir(ver().ajustes)), []);
   // Durante una práctica o un examen se quita la navegación para no perder el foco (ni la respuesta).
   const foco = (vista === 'practicar' || vista === 'examen' || vista === 'repaso') && e.sesion !== null && (vista === 'repaso' ? e.sesion.tipo === 'repaso' : e.sesion.id === id);
   useEffect(() => ponerEnRonda(foco), [foco]);

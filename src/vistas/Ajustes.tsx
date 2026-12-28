@@ -9,6 +9,7 @@ import { modo, nativo } from '../plataforma/modo.ts';
 import { programarAviso } from '../plataforma/avisos.ts';
 import { alPoderInstalar, instalar, yaInstalada } from '../plataforma/instalar.ts';
 import { Dialogo, plural, Titulo } from '../componentes/basicos.tsx';
+import { Aviso, explicar } from '../nucleo/aviso.ts';
 
 const poner = (a: Partial<TAjustes>) => cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...a } }));
 
@@ -45,8 +46,8 @@ function Instalar() {
         <p>En el menú de tu navegador busca «Instalar aplicación» o «Agregar a la pantalla principal». Queda con su ícono y funciona sin conexión.</p>
       )}
       <p class="nota">
-        Para Android también hay un archivo APK en la{' '}
-        <a href="https://github.com/bahamong/eduloop-app/releases/latest" target="_blank" rel="noreferrer">
+        Los archivos APK para Android se publican en la{' '}
+        <a href="https://github.com/bahamong/eduloop-app/releases" target="_blank" rel="noreferrer">
           página de descargas
         </a>
         .
@@ -65,11 +66,11 @@ export function Ajustes() {
   const foto = useRef<HTMLInputElement>(null);
   const intentar = (f: () => Promise<void>) => () => {
     decir('');
-    f().catch((x: Error) => decir(x.message));
+    f().catch((x) => decir(explicar(x)));
   };
   const abrir = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > 2_000_000) throw new Error('Ese archivo es demasiado grande para ser un progreso de EduLoop.');
+    if (f.size > 2_000_000) throw new Aviso('Ese archivo es demasiado grande para ser un progreso de EduLoop.');
     ponerArchivo(leerArchivo(await f.text()));
   };
   const resumen = (x: Estado) => `${avanceTotal(x, indice).hechos} pasos del curso y ${plural(x.puntos, 'punto', 'puntos')}`;

@@ -46,6 +46,8 @@ export function usarRuta(): Ruta {
     };
     addEventListener('click', clic, true);
     addEventListener('hashchange', cambio);
+    // Por si la dirección cambió entre pintar y empezar a escuchar.
+    poner(location.hash);
     return () => {
       removeEventListener('click', clic, true);
       removeEventListener('hashchange', cambio);

@@ -6,6 +6,7 @@ import { marcarLeida } from '../nucleo/juego.ts';
 import { prepararVoz, type Voz } from '../plataforma/voz.ts';
 import { Espera, Icono, plural, Titulo } from '../componentes/basicos.tsx';
 import { NoEsta } from './NoEsta.tsx';
+import { explicar } from '../nucleo/aviso.ts';
 
 /** Lee el artículo bloque por bloque y marca el que va sonando. */
 function Escuchar({ articulo }: { articulo: { current: HTMLElement | null } }) {
@@ -42,7 +43,7 @@ function Escuchar({ articulo }: { articulo: { current: HTMLElement | null } }) {
       // En el teléfono, detener la voz también llega como un error.
       if (mio !== turno.current) return;
       parar();
-      ponerNota((e as Error).message);
+      ponerNota(explicar(e));
     }
   };
   return (
