@@ -1,0 +1,15 @@
+<svg viewBox="0 0 360 150">
+<path class="d-l d-media" d="M20 110H340"/>
+<path class="d-l d-media d-az" d="M70 110C95 110 90 46 118 46H222C250 46 250 110 276 110"/>
+<circle class="d-k" cx="40" cy="110" r="10"/>
+<circle class="d-k" cx="276" cy="110" r="10"/>
+<circle class="d-k" cx="330" cy="110" r="10"/>
+<circle class="d-k" cx="70" cy="110" r="10"/>
+<circle class="d-a" cx="130" cy="46" r="10"/>
+<circle class="d-a" cx="170" cy="46" r="10"/>
+<circle class="d-a" cx="210" cy="46" r="10"/>
+<text class="d-t" x="20" y="140" style="text-anchor:start">main</text>
+<text class="d-t" x="170" y="22">tu rama, con sus commits</text>
+<text class="d-t d-s" x="268" y="66" style="text-anchor:start">revisión</text>
+<text class="d-t" x="276" y="140">merge</text>
+</svg>

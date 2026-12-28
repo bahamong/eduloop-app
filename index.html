@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" data-tema="claro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>EduLoop: el ciclo de vida del software</title>
+    <meta name="description" content="Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Gratis, sin cuenta y sin conexión." />
+    <meta name="theme-color" content="#bfe4f6" />
+    <meta property="og:title" content="EduLoop: el ciclo de vida del software, vuelta a vuelta" />
+    <meta property="og:description" content="Diez módulos con lecciones cortas, ejercicios y casos reales. Gratis y sin cuenta." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content="https://bahamong.github.io/eduloop-app/" />
+    <meta property="og:image" content="https://bahamong.github.io/eduloop-app/portada.png" />
+    <link rel="icon" href="./icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icono-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script>
+      // Pone el tema antes de pintar, para que no haya un destello blanco.
+      try {
+        var a = (JSON.parse(localStorage.getItem('eduloop')) || {}).ajustes || {};
+      } catch (e) {
+        a = {};
+      }
+      var r = document.documentElement;
+      if (a.tema === 'oscuro' || (a.tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)) r.dataset.tema = 'oscuro';
+      if (a.contraste) r.setAttribute('data-contraste', '');
+      if (a.escala >= 90 && a.escala <= 150) r.style.fontSize = a.escala + '%';
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="telon"><span>EduLoop</span></div>
+      <noscript>
+        <p class="telon">EduLoop necesita JavaScript para corregir los ejercicios y guardar tu avance. Actívalo en los ajustes del navegador y vuelve a cargar la página.</p>
+      </noscript>
+    </div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

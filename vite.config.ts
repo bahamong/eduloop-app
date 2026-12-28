@@ -1,0 +1,99 @@
+import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { leerContenido, type Contenido } from './herramientas/contenido.ts';
+
+const RAIZ = import.meta.dirname;
+
+/** Entrega el curso como módulos: el índice va en la primera carga y cada módulo se baja cuando se abre. */
+function contenido(): Plugin {
+  let datos: Contenido | null = null;
+  const leer = () => {
+    datos ??= leerContenido(RAIZ);
+    if (datos.errores.length) throw new Error(`Hay errores en el contenido:\n- ${datos.errores.join('\n- ')}`);
+    return datos;
+  };
+  const json = (x: unknown) => `export default JSON.parse(${JSON.stringify(JSON.stringify(x))})`;
+  return {
+    name: 'contenido',
+    resolveId: (id) => (id.startsWith('virtual:') ? `\0${id}` : null),
+    load(id) {
+      if (!id.startsWith('\0virtual:')) return null;
+      const ruta = id.slice('\0virtual:'.length);
+      const c = leer();
+      if (ruta === 'indice') return json(c.indice);
+      if (ruta === 'glosario') return json(c.glosario);
+      if (ruta === 'modulos')
+        return `export default { ${c.indice.map((m) => `${JSON.stringify(m.id)}: () => import('virtual:modulo/${m.id}')`).join(', ')} }`;
+      const m = c.modulos.find((x) => `modulo/${x.id}` === ruta);
+      return m ? json(m) : null;
+    },
+    configureServer(s) {
+      s.watcher.add(`${RAIZ}/contenido`);
+      s.watcher.on('change', (f) => {
+        if (!f.includes('/contenido/')) return;
+        datos = null;
+        s.moduleGraph.invalidateAll();
+        s.ws.send({ type: 'full-reload' });
+      });
+    },
+  };
+}
+
+/** Política de contenido: el navegador impide que la página cargue o envíe algo a otro sitio. */
+function permisos(html: string): string {
+  const guiones = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`);
+  const reglas = [
+    "default-src 'none'",
+    `script-src 'self' ${guiones.join(' ')}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ];
+  return `<meta http-equiv="Content-Security-Policy" content="${reglas.join('; ')}" />`;
+}
+
+/** Mete el CSS en el HTML (evita una espera más en redes lentas) y arma la lista de archivos sin conexión. */
+function primeraCarga(): Plugin {
+  return {
+    name: 'primera-carga',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, paquete) {
+      const html = paquete['index.html'];
+      if (html?.type !== 'asset') return;
+      let texto = String(html.source);
+      for (const [nombre, a] of Object.entries(paquete)) {
+        if (a.type !== 'asset' || !nombre.endsWith('.css') || !texto.includes(nombre)) continue;
+        // Dentro del HTML las rutas son relativas a la raíz, no a la carpeta del CSS.
+        const css = String(a.source).replace(/url\((['"]?)(?:\.\/)?([\w.-]+\.woff2)\1\)/g, 'url(./recursos/$2)');
+        texto = texto.replace(new RegExp(`\\s*<link rel="stylesheet"[^>]*${nombre.replace(/[.]/g, '\\.')}">`), () => `\n<style>${css}</style>`);
+        delete paquete[nombre];
+      }
+      if (!process.env.APP) texto = texto.replace('<meta charset="utf-8" />', (m) => `${m}\n    ${permisos(texto)}`);
+      html.source = texto;
+      // Lo que solo usan las apps del teléfono no se guarda en el navegador.
+      const deApps = new Set(Object.values(paquete).flatMap((p) => (p.type === 'chunk' && p.moduleIds.some((id) => id.includes('/@capacitor')) ? [p.fileName] : [])));
+      const archivos = ['./', ...Object.keys(paquete).filter((n) => n !== 'index.html' && !n.endsWith('.map') && !n.includes('opendyslexic') && !deApps.has(n)), 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
+      const version = createHash('sha256').update(texto).update(archivos.join()).digest('hex').slice(0, 12);
+      const sw = readFileSync(`${RAIZ}/src/sw.js`, 'utf8').replace('__VERSION__', version).replace('__ARCHIVOS__', JSON.stringify(archivos));
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
+    },
+  };
+}
+
+const paquete = JSON.parse(readFileSync(`${RAIZ}/package.json`, 'utf8')) as { version: string };
+
+export default defineConfig({
+  base: './',
+  define: { __APP_VERSION__: JSON.stringify(paquete.version) },
+  plugins: [contenido(), primeraCarga()],
+  build: { assetsDir: 'recursos', assetsInlineLimit: 0, target: 'es2022', modulePreload: { polyfill: false } },
+  test: { include: ['pruebas/unidad/**/*.test.ts'] },
+});

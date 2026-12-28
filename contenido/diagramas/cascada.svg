@@ -1,0 +1,11 @@
+<svg viewBox="0 0 360 228">
+<rect class="d-a" x="4" y="6" width="128" height="34" rx="8"/><text class="d-t" x="68" y="28">Comunicación</text>
+<path class="d-l" d="M132 23H160V44"/><path class="d-f" d="M160.0 51.0L165.0 41.8L155.0 41.8Z"/>
+<rect class="d-a" x="60" y="52" width="128" height="34" rx="8"/><text class="d-t" x="124" y="74">Planeación</text>
+<path class="d-l" d="M188 69H216V90"/><path class="d-f" d="M216.0 97.0L221.0 87.8L211.0 87.8Z"/>
+<rect class="d-a" x="116" y="98" width="128" height="34" rx="8"/><text class="d-t" x="180" y="120">Modelado</text>
+<path class="d-l" d="M244 115H272V136"/><path class="d-f" d="M272.0 143.0L277.0 133.8L267.0 133.8Z"/>
+<rect class="d-a" x="172" y="144" width="128" height="34" rx="8"/><text class="d-t" x="236" y="166">Construcción</text>
+<path class="d-l" d="M300 161H328V182"/><path class="d-f" d="M328.0 189.0L333.0 179.8L323.0 179.8Z"/>
+<rect class="d-k" x="228" y="190" width="128" height="34" rx="8"/><text class="d-i" x="292" y="212">Despliegue</text>
+</svg>

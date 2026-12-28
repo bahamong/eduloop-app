@@ -1,0 +1,7 @@
+titulo: Despliegue y operación
+corto: Despliegue
+descripcion: Llevar el software a las personas sin sustos y saber cómo está funcionando.
+objetivos:
+  - Describir el camino de un cambio hasta producción
+  - Comparar estrategias de despliegue y saber volver atrás
+  - Interpretar las métricas de DORA y un objetivo de servicio

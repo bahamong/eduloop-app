@@ -1,0 +1,7 @@
+titulo: Diseño
+corto: Diseño
+descripcion: Dar forma a la solución antes de construirla, con partes que se entiendan y se puedan cambiar.
+objetivos:
+  - Reconocer cohesión alta y acoplamiento bajo
+  - Leer los diagramas UML más usados
+  - Aplicar los principios SOLID y elegir una arquitectura

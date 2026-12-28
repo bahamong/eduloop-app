@@ -1,0 +1,7 @@
+titulo: Construcción
+corto: Construcción
+descripcion: Escribir código que otra persona pueda leer, versionarlo y mejorarlo sin romperlo.
+objetivos:
+  - Escribir código legible y simple
+  - Usar Git con ramas y revisiones
+  - Refactorizar con seguridad e integrar a diario
