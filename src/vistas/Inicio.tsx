@@ -2,6 +2,8 @@ import { indice, buscarLeccion, buscarModulo } from '../estado/curso.ts';
 import { usarEstado } from '../estado/almacen.ts';
 import { hayNube } from '../nube/config.ts';
 import { diaDe } from '../nucleo/tiempo.ts';
+import { modo } from '../plataforma/modo.ts';
+import { esIphone, yaInstalada } from '../plataforma/instalar.ts';
 import { abreGeneral, aprobado, avanceModulo, avanceTotal, GENERAL, leccionDe, pendientes, siguiente } from '../nucleo/progreso.ts';
 import type { Estado } from '../nucleo/estado.ts';
 import type { ModuloIndice } from '../nucleo/tipos.ts';
@@ -147,6 +149,12 @@ export function Inicio() {
               Hoy te {porRepasar === 1 ? 'toca' : 'tocan'} <strong>{plural(porRepasar, 'pregunta', 'preguntas')}</strong> de repaso.
             </span>
             <a href="#/repaso">Repasar ahora</a>
+          </p>
+        )}
+        {modo === 'web' && esIphone() && !yaInstalada() && (
+          <p class="franja">
+            <span>Tenla como aplicación en este iPhone, gratis.</span>
+            <a href="#/iphone">Ver cómo</a>
           </p>
         )}
         <h2>Los diez módulos</h2>

@@ -7,7 +7,7 @@ import { indice } from '../estado/curso.ts';
 import { entregar, reducirFoto } from '../plataforma/archivos.ts';
 import { modo, nativo, plataforma } from '../plataforma/modo.ts';
 import { programarAviso } from '../plataforma/avisos.ts';
-import { alPoderInstalar, instalar, yaInstalada } from '../plataforma/instalar.ts';
+import { alPoderInstalar, esIphone, instalar, yaInstalada } from '../plataforma/instalar.ts';
 import { Dialogo, plural, Titulo } from '../componentes/basicos.tsx';
 import { Aviso, explicar } from '../nucleo/aviso.ts';
 import { hayNube } from '../nube/config.ts';
@@ -30,7 +30,6 @@ function Instalar() {
   const [puede, poner] = useState(false);
   useEffect(() => alPoderInstalar(poner), []);
   if (modo !== 'web' || yaInstalada()) return null;
-  const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return (
     <section>
       <h2>Tenerla como aplicación</h2>
@@ -41,8 +40,13 @@ function Instalar() {
             Instalar EduLoop
           </button>
         </>
-      ) : ios ? (
-        <p>En Safari, toca Compartir y luego «Agregar a inicio». Queda con su ícono y funciona sin conexión.</p>
+      ) : esIphone() ? (
+        <>
+          <p>Queda con su ícono y funciona sin conexión.</p>
+          <a class="boton suave" href="#/iphone">
+            Ver cómo ponerla en este iPhone
+          </a>
+        </>
       ) : (
         <p>En el menú de tu navegador busca «Instalar aplicación» o «Agregar a la pantalla principal». Queda con su ícono y funciona sin conexión.</p>
       )}
@@ -51,7 +55,7 @@ function Instalar() {
         <a href="https://github.com/bahamong/eduloop-app/releases" target="_blank" rel="noreferrer">
           página de descargas
         </a>
-        .
+        . {!esIphone() && <a href="#/iphone">Cómo ponerla en un iPhone</a>}
       </p>
     </section>
   );

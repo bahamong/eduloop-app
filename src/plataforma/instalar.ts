@@ -22,4 +22,5 @@ export function alPoderInstalar(f: (si: boolean) => void): () => void {
   return () => void oyentes.delete(f);
 }
 export const instalar = async () => invitacion?.prompt();
+export const esIphone = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;

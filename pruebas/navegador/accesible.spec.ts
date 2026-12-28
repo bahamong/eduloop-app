@@ -14,7 +14,7 @@ const medio = (a: Partial<Ajustes>) => ({
   dias: { [hoy]: { p: 60, a: 6, f: 1 }, [hoy - 1]: { p: 120, a: 12, f: 3 } },
   ajustes: { ...estadoNuevo().ajustes, ...a },
 });
-const RUTAS = ['', '#/m/modelos', '#/leer/proceso-a', '#/leer/agilidad-a', '#/repaso', '#/glosario', '#/progreso', '#/ajustes', '#/acerca', '#/examen/proceso', '#/examen/general', '#/nada'];
+const RUTAS = ['', '#/m/modelos', '#/leer/proceso-a', '#/leer/agilidad-a', '#/repaso', '#/glosario', '#/progreso', '#/ajustes', '#/iphone', '#/acerca', '#/examen/proceso', '#/examen/general', '#/nada'];
 
 async function revisar(page: Page, donde: string): Promise<void> {
   await expect(page.locator('main h1, main #enunciado').first()).toBeVisible();

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 
-export const VISTAS = ['m', 'leer', 'practicar', 'examen', 'repaso', 'glosario', 'progreso', 'ajustes', 'cuenta', 'acerca'] as const;
+export const VISTAS = ['m', 'leer', 'practicar', 'examen', 'repaso', 'glosario', 'progreso', 'ajustes', 'cuenta', 'iphone', 'acerca'] as const;
 export type Vista = (typeof VISTAS)[number] | 'inicio' | 'nada';
 export interface Ruta {
   vista: Vista;

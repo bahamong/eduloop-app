@@ -25,6 +25,7 @@ const despues: Partial<Record<Vista, () => Promise<Pantalla>>> = {
   progreso: () => import('./vistas/Progreso.tsx').then((m) => m.Progreso),
   ajustes: () => import('./vistas/Ajustes.tsx').then((m) => m.Ajustes),
   cuenta: () => import('./vistas/Cuenta.tsx').then((m) => m.Cuenta),
+  iphone: () => import('./vistas/Iphone.tsx').then((m) => m.Iphone),
   acerca: () => import('./vistas/Acerca.tsx').then((m) => m.Acerca),
 };
 
@@ -110,7 +111,7 @@ export function App() {
   useEffect(() => ponerEnRonda(foco), [foco]);
   const dias = racha(e, diaDe(Date.now()));
   const vidas = vidasAlDia(e.vidas, Date.now()).n;
-  const activa = vista === 'm' || vista === 'leer' ? 'inicio' : vista === 'acerca' || vista === 'cuenta' ? 'ajustes' : vista;
+  const activa = vista === 'm' || vista === 'leer' ? 'inicio' : vista === 'acerca' || vista === 'cuenta' || vista === 'iphone' ? 'ajustes' : vista;
   return (
     <>
       <a class="saltar" href="#contenido" onClick={(ev) => { ev.preventDefault(); document.getElementById('contenido')!.focus(); }}>
