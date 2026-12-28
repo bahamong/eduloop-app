@@ -8,11 +8,22 @@ export interface Voz {
   enInternet: boolean;
 }
 
+const SIN_VOZ = 'Este equipo no tiene una voz en español. Puedes instalarla en los ajustes de idioma del sistema.';
+const SE_CORTO = 'La lectura se detuvo. Toca Escuchar para intentarlo otra vez.';
+
 async function vozNativa(): Promise<Voz> {
   const { TextToSpeech } = await import('@capacitor-community/text-to-speech');
+  let lang = '';
+  for (const l of ['es-US', 'es-MX', 'es-ES']) {
+    if (!lang && (await TextToSpeech.isLanguageSupported({ lang: l }).catch(() => ({ supported: false }))).supported) lang = l;
+  }
+  if (!lang) throw new Error(SIN_VOZ);
   return {
     enInternet: false,
-    hablar: (text) => TextToSpeech.speak({ text, lang: 'es-ES', rate: 1 }),
+    hablar: (text) =>
+      TextToSpeech.speak({ text, lang, rate: 1 }).catch(() => {
+        throw new Error(SE_CORTO);
+      }),
     callar: () => void TextToSpeech.stop(),
   };
 }
@@ -35,7 +46,7 @@ export async function prepararVoz(): Promise<Voz> {
   // Primero una voz del propio equipo, y de Latinoamérica si la hay.
   const nota = (v: SpeechSynthesisVoice) => (v.localService ? 10 : 0) + (/[-_](419|CO|MX|US|AR|CL|PE)/i.test(v.lang) ? 1 : 0);
   const voz = es.sort((a, b) => nota(b) - nota(a))[0];
-  if (!voz) throw new Error('Este equipo no tiene una voz en español. Puedes instalarla en los ajustes de idioma del sistema.');
+  if (!voz) throw new Error(SIN_VOZ);
   return {
     enInternet: !voz.localService,
     hablar: (texto) =>
@@ -44,7 +55,7 @@ export async function prepararVoz(): Promise<Voz> {
         u.voice = voz;
         u.lang = voz.lang;
         u.onend = () => bien();
-        u.onerror = (ev) => (ev.error === 'canceled' || ev.error === 'interrupted' ? bien() : mal(new Error('La lectura se detuvo. Toca Escuchar para intentarlo otra vez.')));
+        u.onerror = (ev) => (ev.error === 'canceled' || ev.error === 'interrupted' ? bien() : mal(new Error(SE_CORTO)));
         speechSynthesis.speak(u);
       }),
     callar: () => speechSynthesis.cancel(),

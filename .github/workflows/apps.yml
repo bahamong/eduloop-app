@@ -8,13 +8,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: apps-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   android:
     name: Android
+    concurrency:
+      group: android-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -91,6 +90,9 @@ jobs:
 
   ios:
     name: iOS
+    # Los equipos con macOS tardan en asignarse: un envío nuevo no hace perder el turno.
+    concurrency:
+      group: ios-${{ github.ref }}
     runs-on: macos-latest
     timeout-minutes: 40
     steps:

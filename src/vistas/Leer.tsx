@@ -39,6 +39,8 @@ function Escuchar({ articulo }: { articulo: { current: HTMLElement | null } }) {
       }
       if (mio === turno.current) ponerSonando(false);
     } catch (e) {
+      // En el teléfono, detener la voz también llega como un error.
+      if (mio !== turno.current) return;
       parar();
       ponerNota((e as Error).message);
     }

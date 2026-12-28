@@ -17,24 +17,25 @@ const cerrar = () => orden(`am force-stop ${APP}`);
 const atras = () => orden('input keyevent KEYCODE_BACK');
 const foto = (nombre: string) => equipo.screenshot({ path: `${FOTOS}/android-${nombre}.png` });
 
-test.describe.configure({ mode: 'serial' });
 test.beforeAll(async () => {
   mkdirSync(FOTOS, { recursive: true });
   [equipo] = (await _android.devices()) as [AndroidDevice];
   await equipo.installApk(process.env.APK!);
 });
 test.afterAll(() => equipo?.close());
+test.afterEach(async ({}, info) => {
+  if (info.status === info.expectedStatus) return;
+  await foto(`fallo-${info.line}`);
+  console.log(await orden("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow'"));
+  console.log((await orden('logcat -d -t 1500')).split('\n').filter((l) => /capacitor|chromium|InputDispatcher|ANR|WindowManager.*(focus|Focus)/i.test(l)).slice(-60).join('\n'));
+});
 
-test('abre sin red, deja practicar y el botón Atrás hace lo esperado', async () => {
+test('abre sin red y deja practicar', async () => {
   await orden('svc wifi disable');
   await orden('svc data disable');
   const p = await abrir();
   await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');
   await foto('inicio');
-  await p.getByRole('link', { name: 'Empezar la lección 1' }).click();
-  await expect(p.getByRole('heading', { level: 1 })).toHaveText('Qué es el ciclo de vida');
-  await atras();
-  await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');
   await p.goto('https://localhost/#/practicar/proceso-b');
   for (let i = 0; i < 3; i++) {
     await contestar(p);
@@ -101,4 +102,17 @@ test('en tema oscuro nada queda debajo de las barras del teléfono', async () =>
   expect(arriba).toBeGreaterThanOrEqual(0);
   expect(abajo).toBeGreaterThanOrEqual(0);
   expect(alto).toBeGreaterThan(400);
+});
+
+test('el botón Atrás vuelve a la pantalla anterior y, en la pista, sale de la app', async () => {
+  const p = await abrir();
+  const enPantalla = async () => (await orden('dumpsys window | grep mCurrentFocus')).includes(APP);
+  await expect.poll(enPantalla).toBe(true);
+  await p.goto('https://localhost/#/');
+  await p.getByRole('navigation').getByRole('link', { name: 'Glosario' }).click();
+  await expect(p.getByRole('heading', { level: 1 })).toHaveText('Glosario');
+  await atras();
+  await expect(p.locator('.pista-dibujo').first()).toBeVisible();
+  await atras();
+  await expect.poll(enPantalla).toBe(false);
 });
