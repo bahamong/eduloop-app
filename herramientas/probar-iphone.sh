@@ -55,9 +55,17 @@ fallar() {
   exit 1
 }
 
+hasta() { # segundos, mensaje si no llega, y lo que debe cumplirse
+  local fin=$((SECONDS + $1)) mensaje=$2
+  shift 2
+  until "$@" > /dev/null 2>&1; do
+    [ $SECONDS -lt $fin ] || fallar "$mensaje"
+    sleep 3
+  done
+}
 esperar() { # lo que debe decir guardado.py, y el mensaje si no llega
-  local dice=''
-  for _ in $(seq 1 200); do
+  local dice='' fin=$((SECONDS + 300))
+  while [ $SECONDS -lt $fin ]; do
     dice=$(python3 "$FOTOS/guardado.py" "$(datos 2> /dev/null || echo /no-esta)" ver 2> /dev/null || true)
     [ "$dice" = "$1" ] && echo "$dice" && return 0
     sleep 3
@@ -66,8 +74,18 @@ esperar() { # lo que debe decir guardado.py, y el mensaje si no llega
   fallar "$2"
 }
 
+hasta 600 "Expo no encendió su servidor en diez minutos." curl -fs http://localhost:8081/status
+hasta 600 "Expo Go no quedó instalado en diez minutos." datos
+# Armar el programa tarda más de un minuto en este equipo, y Expo Go se cansa de esperar a los 60 segundos.
+# Se deja listo antes de abrirla. Publicada no hace falta: ya se descarga armada.
+PROGRAMA=$(curl -fs -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://localhost:8081/ | python3 -c "import json, sys; print(json.load(sys.stdin)['launchAsset']['url'])" | sed -E 's#^https?://[^/]+#http://localhost:8081#')
+curl -fs --max-time 600 -o /dev/null -w 'Programa listo: %{size_download} bytes en %{time_total} segundos\n' "$PROGRAMA" || fallar "No se pudo armar el programa."
+abrir() { xcrun simctl openurl "$EQUIPO" 'exp://127.0.0.1:8081?__expo_disable_onboarding=1&__expo_disable_auto_launch=1'; }
+xcrun simctl terminate "$EQUIPO" $GO || true
+
 echo "Primera vez: la app debe abrir y dejar algo guardado."
-esperar "guardado=0 abierta=0" "En diez minutos Expo Go no abrió la app, o la app no guardó nada."
+abrir
+esperar "guardado=0 abierta=0" "En cinco minutos la app no abrió, o no guardó nada."
 sleep 8
 xcrun simctl io "$EQUIPO" screenshot "$FOTOS/iphone-claro.png"
 
@@ -75,7 +93,7 @@ echo "Segunda vez: con 120 puntos guardados, al abrir deben seguir ahí."
 xcrun simctl terminate "$EQUIPO" $GO
 python3 "$FOTOS/guardado.py" "$(datos)" poner
 xcrun simctl ui "$EQUIPO" appearance dark
-xcrun simctl openurl "$EQUIPO" exp://127.0.0.1:8081
+abrir
 esperar "guardado=120 abierta=120" "La app no volvió a abrir, o abrió sin leer lo guardado."
 sleep 8
 xcrun simctl io "$EQUIPO" screenshot "$FOTOS/iphone-oscuro.png"
