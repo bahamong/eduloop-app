@@ -18,32 +18,66 @@ xcrun simctl ui "$EQUIPO" appearance light
 METRO=$!
 trap 'kill $METRO 2> /dev/null || true' EXIT
 
-revisar() { # nombre de la captura
-  local datos=''
-  for _ in $(seq 1 120); do
-    datos=$(xcrun simctl get_app_container "$EQUIPO" $GO data 2> /dev/null || true)
-    # El progreso solo aparece aquí si la página cargó y habló con la app.
-    if [ -n "$datos" ] && grep -rqs '"lecciones\|\\"lecciones' "$datos/Documents" "$datos/Library/Application Support"; then
-      sleep 8
-      xcrun simctl io "$EQUIPO" screenshot "$FOTOS/iphone-$1.png"
-      return 0
-    fi
-    sleep 3
-  done
+# Lo que guarda la app. Expo Go también deja el programa en el teléfono, y ese no cuenta: solo valen las carpetas de AsyncStorage.
+cat > "$FOTOS/guardado.py" <<'PY'
+import hashlib, json, pathlib, sys
+carpeta, orden = sys.argv[1:3]
+for m in pathlib.Path(carpeta).rglob('manifest.json'):
+    if 'AsyncLocalStorage' not in str(m.parent):
+        continue
+    datos = json.loads(m.read_text() or '{}')
+    if 'eduloop' not in datos:
+        continue
+    # Lo corto va dentro del índice y lo largo en un archivo aparte, con el nombre cifrado de su clave.
+    aparte = datos['eduloop'] is None
+    archivo = m.parent / hashlib.md5(b'eduloop').hexdigest()
+    estado = json.loads(archivo.read_text() if aparte else datos['eduloop'])
+    if orden == 'poner':
+        estado['puntos'] = 120
+        texto = json.dumps(estado)
+        if aparte:
+            archivo.write_text(texto)
+        else:
+            datos['eduloop'] = texto
+        datos.pop('abierta', None)
+        m.write_text(json.dumps(datos))
+    print(f"guardado={estado['puntos']} abierta={datos.get('abierta')}")
+    sys.exit()
+sys.exit(1)
+PY
+datos() { xcrun simctl get_app_container "$EQUIPO" $GO data; }
+
+fallar() {
   xcrun simctl io "$EQUIPO" screenshot "$FOTOS/iphone-fallo.png"
   tail -40 "$FOTOS/expo.txt"
-  [ -n "$datos" ] && find "$datos/Documents" "$datos/Library" -maxdepth 4 | head -60
-  echo "Expo Go no abrió la app, o no guardó nada en seis minutos." >&2
-  return 1
+  find "$(datos)" -ipath '*AsyncLocalStorage*' | head -20
+  echo "$1" >&2
+  exit 1
 }
 
-revisar claro
+esperar() { # lo que debe decir guardado.py, y el mensaje si no llega
+  local dice=''
+  for _ in $(seq 1 200); do
+    dice=$(python3 "$FOTOS/guardado.py" "$(datos 2> /dev/null || echo /no-esta)" ver 2> /dev/null || true)
+    [ "$dice" = "$1" ] && echo "$dice" && return 0
+    sleep 3
+  done
+  echo "Lo último guardado: ${dice:-nada}"
+  fallar "$2"
+}
+
+echo "Primera vez: la app debe abrir y dejar algo guardado."
+esperar "guardado=0 abierta=0" "En diez minutos Expo Go no abrió la app, o la app no guardó nada."
+sleep 8
+xcrun simctl io "$EQUIPO" screenshot "$FOTOS/iphone-claro.png"
+
+echo "Segunda vez: con 120 puntos guardados, al abrir deben seguir ahí."
 xcrun simctl terminate "$EQUIPO" $GO
-# Otra vez desde cero, sin lo que guardó la primera.
-DATOS=$(xcrun simctl get_app_container "$EQUIPO" $GO data)
-grep -rls '"lecciones\|\\"lecciones' "$DATOS/Documents" "$DATOS/Library/Application Support" | tee "$FOTOS/donde-guarda.txt" | while read -r f; do rm "$f"; done
+python3 "$FOTOS/guardado.py" "$(datos)" poner
 xcrun simctl ui "$EQUIPO" appearance dark
 xcrun simctl openurl "$EQUIPO" exp://127.0.0.1:8081
-revisar oscuro
+esperar "guardado=120 abierta=120" "La app no volvió a abrir, o abrió sin leer lo guardado."
+sleep 8
+xcrun simctl io "$EQUIPO" screenshot "$FOTOS/iphone-oscuro.png"
 xcrun simctl shutdown "$EQUIPO"
-echo "La app abre y guarda en Expo Go."
+echo "La app abre, guarda y retoma en Expo Go."

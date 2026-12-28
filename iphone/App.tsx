@@ -101,7 +101,8 @@ export default function App() {
       callar: () => Voz.stop(),
       barras: () => ponerOscuro(m.oscuro === true),
       abrir: () => (/^https:\/\//.test(m.url) ? Linking.openURL(m.url) : null),
-      lista: () => null,
+      // Con cuántos puntos abrió: así herramientas/probar-iphone.sh sabe que la página leyó lo guardado.
+      lista: () => AsyncStorage.setItem('abierta', String(m.puntos)),
     };
     try {
       const valor = await hacer[m.tipo]?.();

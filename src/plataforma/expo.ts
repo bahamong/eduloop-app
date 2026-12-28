@@ -3,6 +3,7 @@
  * Ella guarda los datos, comparte archivos, programa el recordatorio y pone la voz.
  */
 import type { Medio } from '../estado/almacen.ts';
+import type { Estado } from '../nucleo/estado.ts';
 
 type Pedido = 'guardar' | 'compartir' | 'aviso' | 'hay-voz' | 'hablar' | 'callar' | 'barras' | 'abrir' | 'lista';
 
@@ -28,7 +29,7 @@ export const medio: Medio = {
   },
 };
 
-export function conectarExpo(inicial: () => object): void {
+export function conectarExpo(ver: () => Estado): void {
   window.EduLoop!.responder = (id, error, valor) => {
     const e = esperando.get(id);
     esperando.delete(id);
@@ -36,7 +37,7 @@ export function conectarExpo(inicial: () => object): void {
     else e?.bien(valor);
   };
   // La primera vez se deja algo guardado, para que el teléfono y la página partan de lo mismo.
-  if (!medio.leer('eduloop')) medio.escribir('eduloop', JSON.stringify(inicial()));
+  if (!medio.leer('eduloop')) medio.escribir('eduloop', JSON.stringify(ver()));
   // Los enlaces a otros sitios se abren en Safari, no encima de la app.
   addEventListener('click', (ev) => {
     const a = (ev.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="http"]');
@@ -47,5 +48,5 @@ export function conectarExpo(inicial: () => object): void {
   const barras = () => void pedir('barras', { oscuro: document.documentElement.dataset.tema === 'oscuro' });
   new MutationObserver(barras).observe(document.documentElement, { attributeFilter: ['data-tema'] });
   barras();
-  void pedir('lista');
+  void pedir('lista', { puntos: ver().puntos });
 }
