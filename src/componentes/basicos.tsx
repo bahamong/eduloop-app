@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { alLlegar } from '../estado/rutas.ts';
 import { reintentar, type Carga } from '../estado/curso.ts';
 
@@ -81,7 +81,8 @@ export function Espera({ carga, que }: { carga: Carga; que: string }) {
 export function Dialogo({ abierto, titulo, cerrar, children }: { abierto: boolean; titulo: string; cerrar: () => void; children: ComponentChildren }) {
   const r = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  // Antes de pintar: si se cerrara después, por un instante taparía lo nuevo y se perdería lo que se escriba.
+  useLayoutEffect(() => {
     const d = r.current!;
     if (abierto && !d.open) d.showModal();
     if (!abierto && d.open) d.close();

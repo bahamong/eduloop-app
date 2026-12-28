@@ -48,10 +48,14 @@ test.beforeAll(async () => {
 test.afterAll(() => equipo?.close());
 test.afterEach(async ({}, info) => {
   if (info.status === info.expectedStatus) return;
-  await foto(`fallo-${info.line}`);
+  // Si lo que se cortó fue la conexión con el teléfono, se espera a que vuelva para poder contar qué pasó. La prueba ya falló.
+  const fin = Date.now() + 20_000;
+  while (!(await orden('echo hola').catch(() => '')).includes('hola') && Date.now() < fin) await new Promise((r) => setTimeout(r, 500));
+  console.log('Encendido hace:', await orden('cat /proc/uptime'), 'App:', await orden(`pidof ${APP}`));
   console.log(await orden('dumpsys webviewupdate | grep -i current'));
   console.log(await orden("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow'"));
-  console.log((await orden('logcat -d -t 1500')).split('\n').filter((l) => /capacitor|chromium|InputDispatcher|ANR|WindowManager.*(focus|Focus)/i.test(l)).slice(-60).join('\n'));
+  console.log((await orden('logcat -b all -d -t 6000')).split('\n').filter((l) => /capacitor|chromium|InputDispatcher|ANR|adbd|lowmemorykiller|am_(proc_died|kill|crash)|SurfaceFlinger: .*(died|start)|FATAL|WindowManager.*(focus|Focus)/i.test(l)).slice(-90).join('\n'));
+  await foto(`fallo-${info.line}`);
 });
 
 test('abre sin red y deja practicar', async () => {

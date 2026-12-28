@@ -1,4 +1,4 @@
-name: Apps de Android e iOS
+name: Apps de Android y iPhone
 on:
   push:
     branches: [main]

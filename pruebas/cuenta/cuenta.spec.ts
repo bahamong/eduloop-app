@@ -151,7 +151,16 @@ test('salir dejando el avance y volver a entrar no lo cuenta doble', async ({ pa
   await alDia(page);
   const { puntos } = await guardado(page);
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  // Apenas aparece el formulario se puede escribir: el diálogo ya no está encima bloqueando los campos.
+  const tapado = page.evaluate(
+    () =>
+      new Promise<boolean>((bien) => {
+        const o = new MutationObserver(() => document.getElementById('correo') && (o.disconnect(), bien(document.querySelector('dialog[open]') !== null)));
+        o.observe(document.body, { childList: true, subtree: true });
+      }),
+  );
   await page.getByRole('button', { name: 'Dejarlo también aquí' }).click();
+  expect(await tapado).toBe(false);
   await entrar(page, correo);
   await alDia(page);
   expect((await guardado(page)).puntos).toBe(puntos);
