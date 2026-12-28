@@ -14,7 +14,7 @@ Un programa no se gasta como un zapato, pero el mundo a su alrededor cambia: sal
 | Adaptativo | Cambió el entorno | Una nueva versión de Android |
 | Perfectivo | Se puede mejorar | Una búsqueda más rápida |
 
-Solo el primero es "arreglar lo que se dañó". Buena parte del mantenimiento es **adaptar y mejorar**.
+Solo el primero es «arreglar lo que se dañó». Buena parte del mantenimiento es **adaptar y mejorar**.
 
 ## Atender un error
 

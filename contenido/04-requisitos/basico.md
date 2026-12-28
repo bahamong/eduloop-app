@@ -8,16 +8,16 @@ Un **requisito** es algo que el software debe cumplir para resolver un problema.
 ## Dos grandes tipos
 
 **Funcionales:** lo que el sistema **hace**.
-"El estudiante puede cancelar una cita hasta dos horas antes."
+«El estudiante puede cancelar una cita hasta dos horas antes.»
 
 **No funcionales** o de calidad: **cómo de bien** lo hace, y bajo qué límites.
-"La lista de citas aparece en menos de un segundo con 5.000 usuarios conectados."
+«La lista de citas aparece en menos de un segundo con 5.000 usuarios conectados.»
 
 La norma ISO/IEC 25010 ayuda a no olvidar los segundos. Entre otras, habla de rendimiento, compatibilidad, facilidad de uso, fiabilidad, seguridad y facilidad de mantenimiento.
 
 ## Cómo se descubren
 
-Preguntar "¿qué quieres?" casi nunca alcanza. Conviene combinar:
+Preguntar «¿qué quieres?» casi nunca alcanza. Conviene combinar:
 
 - **Entrevistas:** para conocer objetivos y problemas.
 - **Observación:** para ver lo que la gente hace de verdad, que no siempre es lo que cuenta.
@@ -68,9 +68,9 @@ La prueba es simple: si dos personas pueden discutir sobre si se cumplió, falta
 - Registrar lo que viste y no comentarlo
 * Preguntarle qué pasa en esos casos: ahí puede haber un requisito
 - Descartar las dos versiones
-! La diferencia entre lo que se dice y lo que se hace suele esconder una regla real, como "a los clientes conocidos no se les pide".
+! La diferencia entre lo que se dice y lo que se hace suele esconder una regla real, como «a los clientes conocidos no se les pide».
 
-?6 completar: "Debe ser rápido" es un requisito ___ porque cada persona lo entiende distinto.
+?6 completar: «Debe ser rápido» es un requisito ___ porque cada persona lo entiende distinto.
 = Ambiguo | impreciso | vago
 ~ Significa que se puede entender de varias maneras. Empieza por A.
 ! Se arregla con una medida: cuánto tiempo, en qué condiciones y en qué porcentaje de los casos.

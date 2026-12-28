@@ -38,7 +38,7 @@ Un proyecto pequeño puede traer cientos de paquetes de otras personas. Sus fall
 ::: caso Log4Shell, 2021
 En diciembre de 2021 se publicó una falla crítica en Log4j, una biblioteca de Java para escribir registros. Un texto preparado podía hacer que el servidor **ejecutara código ajeno**. Estaba dentro de una enorme cantidad de programas, y a menudo como dependencia de otra dependencia.
 
-Muchos equipos tardaron en responder a una pregunta básica: **"¿nosotros la usamos?"**. Además, el primer arreglo, la versión 2.15.0, resultó incompleto en algunas configuraciones y hubo que actualizar otra vez.
+Muchos equipos tardaron en responder a una pregunta básica: **«¿nosotros la usamos?»**. Además, el primer arreglo, la versión 2.15.0, resultó incompleto en algunas configuraciones y hubo que actualizar otra vez.
 :::
 
 === práctica ===

@@ -18,6 +18,7 @@
     "test:navegador": "playwright test",
     "peso": "node herramientas/peso.ts",
     "scorm": "node herramientas/scorm.ts",
+    "capturas": "node herramientas/capturas.ts",
     "apps": "APP=1 npm run build && cap sync"
   },
   "devDependencies": {

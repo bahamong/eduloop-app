@@ -3,7 +3,7 @@ titulo: De tu equipo a las personas
 resumen: Ambientes, automatización y un plan para volver atrás.
 fuentes: [humble, swebok, knight]
 ---
-"En mi máquina funciona" no le sirve a nadie más. Desplegar es llevar el software a donde las personas lo usan, y conseguir que allí también funcione.
+«En mi máquina funciona» no le sirve a nadie más. Desplegar es llevar el software a donde las personas lo usan, y conseguir que allí también funcione.
 
 ## Los ambientes
 
@@ -28,7 +28,7 @@ Hay dos nombres que se confunden:
 
 ## Volver atrás
 
-Antes de publicar hay que poder responder: "si sale mal, ¿cómo volvemos a la versión anterior?". Ese regreso se llama **rollback**, y conviene haberlo ensayado.
+Antes de publicar hay que poder responder: «si sale mal, ¿cómo volvemos a la versión anterior?». Ese regreso se llama **rollback**, y conviene haberlo ensayado.
 
 ::: caso Knight Capital, 2012
 El 1 de agosto de 2012 esta empresa de bolsa publicó una versión nueva en ocho servidores. **En uno de ellos el código nuevo no se copió**, y nadie lo revisó. Ese servidor activó una función vieja que llevaba años sin usarse.
@@ -78,7 +78,7 @@ En 45 minutos envió millones de órdenes por error y la empresa perdió más de
 ?7 completar: Un paquete con el programa y todo lo que necesita para correr igual en cualquier parte se llama ___.
 = Contenedor | container
 ~ Docker popularizó esta palabra, que viene de los barcos de carga.
-! Resuelve buena parte del "en mi máquina funciona".
+! Resuelve buena parte del «en mi máquina funciona».
 
 ?8 opcion: ¿Qué pregunta conviene responder antes de publicar?
 - ¿Cuántas líneas cambiaron?

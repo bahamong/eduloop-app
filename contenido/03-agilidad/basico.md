@@ -12,7 +12,7 @@ En 2001, diecisiete profesionales escribieron el **Manifiesto Ágil**. Tiene cua
 - **Colaboración con el cliente** sobre negociación contractual.
 - **Respuesta ante el cambio** sobre seguir un plan.
 
-"Sobre" no quiere decir "en lugar de". Un equipo ágil también documenta y planea; lo hace en la medida en que ayuda.
+«Sobre» no quiere decir «en lugar de». Un equipo ágil también documenta y planea; lo hace en la medida en que ayuda.
 
 ## Scrum
 
@@ -37,7 +37,7 @@ Del Product Backlog se elige el trabajo del Sprint, se revisa cada día y sale u
 | Sprint Review | Mostrar y recibir opiniones | 4 horas |
 | Sprint Retrospective | Mejorar la forma de trabajar | 3 horas |
 
-> Muchos cursos dicen que un Sprint dura "de 2 a 4 semanas". La guía oficial solo pone un tope: un mes. Una semana también vale.
+> Muchos cursos dicen que un Sprint dura «de 2 a 4 semanas». La guía oficial solo pone un tope: un mes. Una semana también vale.
 
 === práctica ===
 ?1 opcion: Según la Guía de Scrum, ¿cuánto dura un Sprint?
@@ -60,7 +60,7 @@ Del Product Backlog se elige el trabajo del Sprint, se revisa cada día y sale u
 4. Sprint Retrospective
 ! Primero se planea, cada día se ajusta, al final se muestra el resultado y después el equipo revisa cómo trabajó.
 
-?4 opcion: "Software funcionando sobre documentación extensiva" significa que un equipo ágil…
+?4 opcion: «Software funcionando sobre documentación extensiva» significa que un equipo ágil…
 - No escribe documentación
 - Documenta solo al final del proyecto
 * Documenta lo necesario, pero mide su avance con software que funciona
@@ -73,8 +73,8 @@ Del Product Backlog se elige el trabajo del Sprint, se revisa cada día y sale u
 ! Los doce principios explican cómo se ven los cuatro valores en el trabajo diario.
 
 ?6 clasificar: ¿A qué evento corresponde cada conversación?
-# Sprint Review: "¿Esto le sirve a la clienta?" | "Con lo que vimos hoy, ¿cambiamos las prioridades?"
-# Sprint Retrospective: "¿Por qué nos cuesta terminar las revisiones?" | "Probemos a programar en parejas"
+# Sprint Review: «¿Esto le sirve a la clienta?» | «Con lo que vimos hoy, ¿cambiamos las prioridades?»
+# Sprint Retrospective: «¿Por qué nos cuesta terminar las revisiones?» | «Probemos a programar en parejas»
 ! La Review mira el producto con las personas interesadas. La Retrospective mira la forma de trabajar del equipo.
 
 ?7 opcion: La jefa de un área pide que el Scrum Master reparta tareas y controle horarios. ¿Qué diría la guía?

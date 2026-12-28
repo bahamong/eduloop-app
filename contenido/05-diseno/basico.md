@@ -88,4 +88,4 @@ No hace falta dibujarlo todo. Un diagrama vale la pena si evita un malentendido.
 ?8 completar: Qué tan relacionado está lo que hay dentro de una misma pieza se llama ___.
 = Cohesión
 ~ Es la palabra para un grupo muy unido.
-! Una prueba rápida: si describir lo que hace una clase te obliga a usar "y" tres veces, le falta cohesión.
+! Una prueba rápida: si describir lo que hace una clase te obliga a usar «y» tres veces, le falta cohesión.

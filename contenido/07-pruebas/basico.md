@@ -87,5 +87,5 @@ Cuando cambias algo, puede romperse otra cosa que ya funcionaba. Volver a pasar 
 
 ?8 completar: La prueba que comprueba si el software le sirve a quien lo pidió es la de ___.
 = Aceptación
-~ Al final, el cliente dice "sí, lo recibo".
+~ Al final, el cliente dice «sí, lo recibo».
 ! Se basa en los criterios de aceptación de los requisitos. Por eso conviene escribirlos desde el principio.

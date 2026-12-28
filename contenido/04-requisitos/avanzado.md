@@ -9,7 +9,7 @@ Una historia es una **invitación a conversar**, no un contrato. El formato más
 
 > Como **paciente**, quiero **recibir un aviso el día anterior** para **no olvidar mi cita**.
 
-El "para" es lo más valioso: explica el motivo y permite encontrar una solución mejor.
+El «para» es lo más valioso: explica el motivo y permite encontrar una solución mejor.
 
 Bill Wake propuso la palabra **INVEST** para revisar si una historia está bien:
 
@@ -47,7 +47,7 @@ Si todo es *Must*, no hay prioridades.
 
 ## Trazabilidad
 
-Poder seguir un requisito hasta su diseño, su código y sus pruebas. Sirve para responder dos preguntas: "si cambia esto, ¿qué más se afecta?" y "¿por qué existe este código?".
+Poder seguir un requisito hasta su diseño, su código y sus pruebas. Sirve para responder dos preguntas: «si cambia esto, ¿qué más se afecta?» y «¿por qué existe este código?».
 
 ::: caso Ambulancias de Londres, 1992
 El 26 de octubre de 1992 el servicio de ambulancias de Londres puso en marcha un sistema para asignar vehículos por computador. Hubo grandes demoras y pocos días después el sistema dejó de funcionar.
@@ -57,9 +57,9 @@ La investigación oficial encontró que se puso en uso estando incompleto, y que
 
 === práctica ===
 ?1 opcion: ¿Qué parte de una historia de usuario ayuda a encontrar una solución mejor?
-- El "como", porque dice quién paga
-- El "quiero", porque fija la pantalla
-* El "para", porque explica el motivo
+- El «como», porque dice quién paga
+- El «quiero», porque fija la pantalla
+* El «para», porque explica el motivo
 - El título, porque la resume
 ! Si sabes que el motivo es no olvidar la cita, puedes proponer un aviso, un calendario o las dos cosas.
 
@@ -78,14 +78,14 @@ La investigación oficial encontró que se puso en uso estando incompleto, y que
 # Must: Hacer un pedido | Pagar el pedido
 # Could: Cambiar el color del perfil | Compartir el pedido en redes
 # Won't: Entregas con dron
-! Sin pedido ni pago no hay producto. Los drones se anotan como "esta vez no" para cerrar la discusión.
+! Sin pedido ni pago no hay producto. Los drones se anotan como «esta vez no» para cerrar la discusión.
 
-?5 opcion: La historia "Como usuario quiero que el sistema funcione bien" falla sobre todo porque…
+?5 opcion: La historia «Como usuario quiero que el sistema funcione bien» falla sobre todo porque…
 - Es demasiado pequeña
 - Depende de otras historias
 * No se puede estimar ni comprobar
 - No usa el formato Dado, Cuando, Entonces
-! "Funcione bien" no dice qué hacer ni cómo saber que ya está. Hay que partirla en necesidades concretas.
+! «Funcione bien» no dice qué hacer ni cómo saber que ya está. Hay que partirla en necesidades concretas.
 
 ?6 conectar: Une cada letra de INVEST con su pregunta.
 - I => ¿Se puede hacer sin esperar a otra historia?

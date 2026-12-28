@@ -13,14 +13,14 @@ Cada artefacto de Scrum tiene un compromiso que dice hacia dónde apunta:
 | Sprint Backlog | Objetivo del Sprint |
 | Incremento | Definición de Terminado |
 
-La **Definición de Terminado** evita la discusión de siempre: "ya está, solo falta probarlo". Si algo no la cumple, no se entrega ni se muestra en la Sprint Review.
+La **Definición de Terminado** evita la discusión de siempre: «ya está, solo falta probarlo». Si algo no la cumple, no se entrega ni se muestra en la Sprint Review.
 
 ## Kanban
 
 Kanban no pide Sprints ni cargos nuevos. Pide ver el trabajo y controlar cuánto hay empezado a la vez.
 
 ::: diagrama kanban
-Cada columna tiene un límite. Con "En revisión" llena, lo útil es ayudar a revisar, no empezar otra tarea.
+Cada columna tiene un límite. Con «En revisión» llena, lo útil es ayudar a revisar, no empezar otra tarea.
 :::
 
 El límite de **trabajo en curso** (WIP, por sus siglas en inglés) obliga a **terminar antes de empezar**. Al principio incomoda. Después las tareas salen más rápido, porque nadie salta entre cinco cosas a la vez.
@@ -56,11 +56,11 @@ Scrum y Kanban no dicen cómo programar. XP sí: desarrollo guiado por pruebas, 
 - Incremento => Definición de Terminado
 ! El compromiso da un punto de comparación para saber si se avanza en la dirección correcta.
 
-?3 opcion: La columna "En revisión" llegó a su límite y acabas de terminar de programar. ¿Qué propone Kanban?
+?3 opcion: La columna «En revisión» llegó a su límite y acabas de terminar de programar. ¿Qué propone Kanban?
 - Empezar otra tarea para no quedar sin hacer nada
 - Subir el límite de la columna
 * Ayudar a revisar lo que está esperando
-- Mover tu tarea a "Hecho" y revisarla luego
+- Mover tu tarea a «Hecho» y revisarla luego
 ! El límite señala dónde está el cuello de botella. Ayudar ahí acelera todo el flujo; empezar otra tarea lo empeora.
 
 ?4 completar: La sigla en inglés para el trabajo en curso es ___.
@@ -86,7 +86,7 @@ Scrum y Kanban no dicen cómo programar. XP sí: desarrollo guiado por pruebas, 
 * No se presenta y vuelve al Product Backlog
 - Se entrega y se prueba en el siguiente Sprint
 - El Product Owner decide si cuenta como terminada
-! La guía es clara: lo que no cumple la definición no se entrega ni se muestra. Así "terminado" significa lo mismo para todos.
+! La guía es clara: lo que no cumple la definición no se entrega ni se muestra. Así «terminado» significa lo mismo para todos.
 
 ?8 calcular: Con el mismo ritmo de 5 tareas por semana, ¿cuántas tareas abiertas debería tener el equipo para tardar 1 semana en cada una?
 = 5 tareas

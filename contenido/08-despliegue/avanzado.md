@@ -34,7 +34,7 @@ Su hallazgo más citado es que rapidez y estabilidad **no se oponen**: los mejor
 
 ## Cuánto fallo es aceptable
 
-Un **SLO** es un objetivo de servicio, por ejemplo "disponible el 99,9 % del mes". Lo que falta para el 100 % es el **presupuesto de error**. En un mes de 30 días hay 43.200 minutos, así que el 0,1 % son 43,2 minutos.
+Un **SLO** es un objetivo de servicio, por ejemplo «disponible el 99,9 % del mes». Lo que falta para el 100 % es el **presupuesto de error**. En un mes de 30 días hay 43.200 minutos, así que el 0,1 % son 43,2 minutos.
 
 Mientras quede presupuesto, el equipo publica cosas nuevas. Si se agota, se dedica a la estabilidad. Así la discusión se decide con un número.
 

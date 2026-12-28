@@ -33,6 +33,17 @@ export function punto(s: number, m: Medidas): { x: number; y: number; nx: number
   return alta ? { x: m.w / 2 - y!, y: m.h / 2 + x!, nx: -ny!, ny: nx! } : { x: m.w / 2 + x!, y: m.h / 2 + y!, nx: nx!, ny: ny! };
 }
 
+/** Junta los módulos seguidos en un solo tramo, para que la línea salga sin cortes. */
+function seguidos(hechos: boolean[]): [number, number][] {
+  const r: [number, number][] = [];
+  hechos.forEach((si, i) => {
+    const ultimo = r[r.length - 1];
+    if (si && ultimo?.[1] === i) ultimo[1] = i + 1;
+    else if (si) r.push([i, i + 1]);
+  });
+  return r;
+}
+
 /** Tramo de un carril, desplazado `e` hacia afuera del centro de la pista. */
 function tramo(desde: number, hasta: number, e: number, m: Medidas): string {
   const pasos = Math.ceil((hasta - desde) * 160);
@@ -52,12 +63,11 @@ function Dibujo({ m, clase, avances }: { m: Medidas; clase: string; avances: { b
     <svg class={`pista-dibujo ${clase}`} viewBox={`0 0 ${m.w} ${m.h}`} aria-hidden="true" focusable="false">
       <path class="pista-suelo" d={`${tramo(0, 1, 0, m)}Z`} style={{ strokeWidth: m.a * 2 }} />
       <path class="pista-raya" d={`${tramo(0, 1, 0, m)}Z`} />
-      {avances.map((a, i) => (
-        <>
-          {a.basico && <path class="pista-basico" d={tramo(i / n, (i + 1) / n, -m.a / 2, m)} style={{ strokeWidth: m.a - 5 }} />}
-          {a.avanzado && <path class="pista-avanzado" d={tramo(i / n, (i + 1) / n, m.a / 2, m)} style={{ strokeWidth: m.a - 5 }} />}
-        </>
-      ))}
+      {(['basico', 'avanzado'] as const).map((nivel) =>
+        seguidos(avances.map((a) => a[nivel])).map(([i, j]) => (
+          <path key={`${nivel}${i}`} class={`pista-${nivel}`} d={tramo(i / n, j / n, nivel === 'basico' ? -m.a / 2 : m.a / 2, m)} style={{ strokeWidth: m.a - 5 }} />
+        )),
+      )}
       <g transform={`translate(${meta.x} ${meta.y}) rotate(${m.h > m.w ? 90 : 0})`}>
         {Array.from({ length: 12 }, (_, i) => (
           <rect class={(i + Math.floor(i / 6)) % 2 ? 'meta-a' : 'meta-b'} x={-m.a + (i % 6) * lado} y={i < 6 ? -lado : 0} width={lado} height={lado} />

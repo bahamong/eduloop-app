@@ -31,7 +31,7 @@ test('abre sin red, deja practicar y el botón Atrás hace lo esperado', async (
   const p = await abrir();
   await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');
   await foto('inicio');
-  await p.getByRole('link', { name: 'Empezar la lección 1' }).tap();
+  await p.getByRole('link', { name: 'Empezar la lección 1' }).click();
   await expect(p.getByRole('heading', { level: 1 })).toHaveText('Qué es el ciclo de vida');
   await atras();
   await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');

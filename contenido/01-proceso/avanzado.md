@@ -51,7 +51,7 @@ En el Ariane 4 ese valor nunca crecía tanto, así que nadie había protegido es
 - El cohete despegó con una versión vieja del plan de vuelo
 ! La conversión venía del Ariane 4, donde el valor siempre cabía. Con la trayectoria del Ariane 5 dejó de caber.
 
-?3 completar: Preguntar "¿construimos el producto correcto?" es ___.
+?3 completar: Preguntar «¿construimos el producto correcto?» es ___.
 = Validar | validación | la validación
 ~ La otra palabra, verificar, pregunta si el producto está bien construido.
 ! Validar mira hacia la necesidad de las personas. Verificar mira hacia la especificación.

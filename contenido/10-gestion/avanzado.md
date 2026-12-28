@@ -9,7 +9,7 @@ Una estimación de un solo número esconde la duda. **PERT** usa tres: optimista
 
 `estimación = (O + 4M + P) / 6`
 
-Si una tarea puede tomar 2, 4 o 12 días: (2 + 16 + 12) / 6 = **5 días**. El caso pesimista empuja el resultado por encima de lo "más probable".
+Si una tarea puede tomar 2, 4 o 12 días: (2 + 16 + 12) / 6 = **5 días**. El caso pesimista empuja el resultado por encima de lo «más probable».
 
 ## Puntos y velocidad
 
@@ -45,7 +45,7 @@ El costo comprometido en el sistema principal pasó de unos 56 millones de dóla
 ?1 calcular: Una tarea puede tomar 1 día (optimista), 3 días (más probable) o 11 días (pesimista). ¿Cuál es la estimación PERT?
 = 4 días
 ~ (O + 4M + P) / 6
-! (1 + 12 + 11) / 6 = 24 / 6 = 4 días, uno más que el valor "más probable".
+! (1 + 12 + 11) / 6 = 24 / 6 = 4 días, uno más que el valor «más probable».
 
 ?2 calcular: Quedan 84 puntos y el equipo termina 28 por iteración. ¿Cuántas iteraciones faltan?
 = 3 iteraciones

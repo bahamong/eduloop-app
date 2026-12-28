@@ -18,7 +18,7 @@ La segunda no necesita comentario. Un buen nombre dice **para qué** sirve algo,
 
 ## Funciones pequeñas
 
-Una función hace **una cosa**. Si para describirla dices "valida **y** guarda **y** avisa", probablemente son tres.
+Una función hace **una cosa**. Si para describirla dices «valida **y** guarda **y** avisa», probablemente son tres.
 
 Tres reglas cortas que ayudan:
 
@@ -28,7 +28,7 @@ Tres reglas cortas que ayudan:
 
 ## Los comentarios
 
-El código ya dice **qué** hace. Un comentario vale la pena cuando explica **por qué**: "el banco rechaza montos con más de dos decimales".
+El código ya dice **qué** hace. Un comentario vale la pena cuando explica **por qué**: «el banco rechaza montos con más de dos decimales».
 
 ## Git: la memoria del proyecto
 
@@ -43,7 +43,7 @@ Git guarda la historia de los cambios. Lo básico:
 La rama sale de main, recibe sus commits, pasa por una revisión y vuelve.
 :::
 
-Un buen commit es pequeño y tiene un mensaje útil. "Corrige el total cuando hay descuento" ayuda; "cambios varios" no.
+Un buen commit es pequeño y tiene un mensaje útil. «Corrige el total cuando hay descuento» ayuda; «cambios varios» no.
 
 === práctica ===
 ?1 opcion: ¿Qué nombre explica mejor para qué sirve la variable?

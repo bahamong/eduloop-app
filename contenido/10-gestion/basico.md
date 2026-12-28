@@ -13,13 +13,13 @@ Un proyecto tiene un inicio, un final y un resultado único. Gestionarlo es logr
 Más funciones con la misma fecha y el mismo presupuesto se pagan con calidad.
 :::
 
-Cuando alguien pide "una cosita más", la respuesta útil no es sí ni no. Es "¿qué movemos para que quepa?".
+Cuando alguien pide «una cosita más», la respuesta útil no es sí ni no. Es «¿qué movemos para que quepa?».
 
 El crecimiento del alcance sin ajustar nada más tiene nombre: ***scope creep*** o corrupción del alcance.
 
 ## Partir el trabajo
 
-"Hacer la tienda en línea" no se puede estimar. "Mostrar el detalle de un producto" sí. La **EDT** (estructura de desglose del trabajo, o WBS) divide el proyecto en partes cada vez más pequeñas, hasta que cada una se pueda estimar y asignar.
+«Hacer la tienda en línea» no se puede estimar. «Mostrar el detalle de un producto» sí. La **EDT** (estructura de desglose del trabajo, o WBS) divide el proyecto en partes cada vez más pequeñas, hasta que cada una se pueda estimar y asignar.
 
 ## La ley de Brooks
 
@@ -82,7 +82,7 @@ Un proyecto se rompe más por malentendidos que por tecnología. Tres hábitos b
 
 ?8 opcion: A mitad del proyecto notas que no llegarás a la fecha. ¿Qué es lo mejor?
 - Esperar por si se recupera el tiempo
-- Reportar "90 % completo" hasta el final
+- Reportar «90 % completo» hasta el final
 * Avisar ya, con opciones y lo que implica cada una
 - Quitar las pruebas sin decirlo
 ! Un aviso temprano deja decidir: recortar alcance, mover la fecha o sumar recursos. El día de la entrega ya no queda nada por elegir.

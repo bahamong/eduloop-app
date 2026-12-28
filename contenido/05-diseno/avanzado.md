@@ -25,7 +25,7 @@ Son soluciones con nombre para problemas que se repiten. El libro clásico, de 1
 - **Estructurales:** cómo se componen. *Adapter*, *Decorator*, *Facade*.
 - **De comportamiento:** cómo colaboran. *Observer*, *Strategy*, *State*.
 
-Un patrón se usa cuando el problema aparece. Ponerlos "por si acaso" solo agrega piezas.
+Un patrón se usa cuando el problema aparece. Ponerlos «por si acaso» solo agrega piezas.
 
 ## Elegir una arquitectura
 
@@ -67,7 +67,7 @@ Cada pieza funcionaba por separado. Falló el acuerdo entre las dos. **Una inter
 ?4 completar: Un documento corto con el contexto, la decisión y sus consecuencias se conoce por la sigla ___.
 = ADR | architecture decision record
 ~ *Architecture decision record*.
-! Cuando alguien pregunte dentro de un año "¿por qué lo hicieron así?", el ADR responde.
+! Cuando alguien pregunte dentro de un año «¿por qué lo hicieron así?», el ADR responde.
 
 ?5 opcion: Una clase `Reporte` consulta datos, calcula totales y envía correos. ¿Qué principio incumple primero?
 * Responsabilidad única
