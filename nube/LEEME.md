@@ -10,3 +10,13 @@ Las cuentas usan un proyecto de Firebase con el plan gratis (Spark), que no pide
 6. En la pestaña [Actions](https://github.com/bahamong/eduloop-app/actions), abre **Probar y publicar** y luego **Apps de Android y iPhone**, y en cada una toca **Run workflow**.
 
 Cada publicación crea una cuenta de prueba en el sitio, la sincroniza entre dos equipos y la borra. Si falta un paso, esa revisión falla.
+
+## Administrar Firebase desde GitHub (opcional)
+
+El flujo [Firebase](https://github.com/bahamong/eduloop-app/actions/workflows/firebase.yml) publica solo las reglas cada vez que cambia `firestore.rules`, y revisa que las publicadas sean las del repositorio. Necesita una llave de administrador:
+
+1. Abre [Cuentas de servicio](https://console.firebase.google.com/project/_/settings/serviceaccounts/adminsdk), elige el proyecto y toca **Generar nueva clave privada**. Se descarga un archivo `.json`.
+2. Abre el archivo con el Bloc de notas, copia todo y guárdalo como [secreto de Actions](https://github.com/bahamong/eduloop-app/settings/secrets/actions/new) con el nombre `FIREBASE_ADMIN`.
+3. Borra el archivo del equipo.
+
+Esa llave **sí es secreta**: permite leer y cambiar los datos de todas las cuentas. No va en el código ni en un chat. Para anularla, abre [las cuentas de servicio en Google Cloud](https://console.cloud.google.com/iam-admin/serviceaccounts), entra en `firebase-adminsdk`, pestaña **Claves**, y bórrala. El registro de GitHub es público, así que el flujo solo escribe cantidades.

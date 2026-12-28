@@ -1,0 +1,41 @@
+name: Firebase
+
+on:
+  push:
+    branches: [main]
+    paths: [nube/firestore.rules]
+  workflow_dispatch:
+    inputs:
+      orden:
+        description: Qué hacer
+        type: choice
+        options: [revisar, reglas]
+        default: revisar
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase
+
+jobs:
+  firebase:
+    name: Administrar Firebase
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FIREBASE_ADMIN: ${{ secrets.FIREBASE_ADMIN }}
+      ORDEN: ${{ inputs.orden || 'reglas' }}
+    steps:
+      - name: Falta la llave
+        if: env.FIREBASE_ADMIN == ''
+        run: echo "::notice::Falta el secreto FIREBASE_ADMIN. Las reglas de nube/firestore.rules se publican a mano desde la consola de Firebase."
+      - uses: actions/checkout@v7
+        if: env.FIREBASE_ADMIN != ''
+      - uses: actions/setup-node@v7
+        if: env.FIREBASE_ADMIN != ''
+        with:
+          node-version: 24
+      - if: env.FIREBASE_ADMIN != ''
+        run: node herramientas/firebase.ts "$ORDEN"
