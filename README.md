@@ -1,6 +1,6 @@
 # EduLoop
 
-Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Es gratis, no pide cuenta y funciona sin conexión.
+Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Es gratis y funciona sin conexión. La cuenta es opcional y sirve para seguir en otro equipo donde ibas.
 
 **[Abrir EduLoop](https://bahamong.github.io/eduloop-app/)**
 
@@ -20,6 +20,7 @@ El avance que se ve en las capturas es un ejemplo.
 - **Puntos, vidas y racha**, sin inventar rivales. Las vidas se pueden apagar.
 - **Glosario** de 88 términos, con enlace a la lección donde se explican.
 - **Para leer mejor**: tema claro y oscuro, alto contraste, tamaño de texto, letra para dislexia y lectura en voz alta.
+- **Tu avance en todos tus equipos**: con la misma cuenta, lo que haces en el teléfono aparece en el computador, y al revés. Si estabas sin conexión, se sincroniza al volver.
 - **Sin conexión** después de la primera visita. Si cierras a mitad de una práctica o un examen, retomas donde ibas.
 
 ## Cómo tenerla
@@ -27,15 +28,18 @@ El avance que se ve en las capturas es un ejemplo.
 | Dónde | Cómo |
 |---|---|
 | Navegador | Abre [bahamong.github.io/eduloop-app](https://bahamong.github.io/eduloop-app/). |
+| Android | Baja el archivo APK de [Releases](https://github.com/bahamong/eduloop-app/releases), ábrelo y acepta instalarlo. |
 | iPhone y iPad | Ábrela en Safari, toca **Compartir** y luego **Agregar a inicio**. |
-| Android | En Chrome, menú y **Instalar aplicación**. Los archivos APK se publican en [Releases](https://github.com/bahamong/eduloop-app/releases). |
+| iPhone con Expo Go | Abre [Expo Go](https://apps.apple.com/app/expo-go/id982107779) con la cuenta de Expo dueña del proyecto. Expo no deja que otras cuentas lo abran ahí. |
 | Moodle u otra aula virtual | Sube el [paquete SCORM 1.2](https://bahamong.github.io/eduloop-app/eduloop-scorm-1.2.zip). Guarda el avance de cada estudiante y entrega la nota del examen. |
 
 ## Tus datos
 
-No hay cuentas ni servidor propio. El avance, el nombre y la foto se quedan en tu equipo, y el navegador bloquea cualquier envío a otro sitio. Para pasar el avance a otro equipo, guárdalo en un archivo desde **Ajustes** y ábrelo allá.
+Sin cuenta, el avance, el nombre y la foto se quedan en tu equipo. Para pasarlos a otro, guárdalos en un archivo desde **Ajustes** y ábrelo allá.
 
-Otra empresa recibe algo en dos casos: GitHub ve la dirección IP de quien abre la página, como cualquier sitio web, y si el navegador solo tiene voces en Internet, el texto de la lección que decides escuchar pasa por ese servicio. La aplicación lo avisa en ese momento.
+Si creas una cuenta, el correo, el nombre, la foto y el avance se guardan en Firebase, un servicio de Google. Cada persona solo puede leer lo suyo ([reglas](nube/firestore.rules)), no se usan para publicidad ni estadísticas, y la cuenta se borra con todo lo que guarda desde la misma aplicación.
+
+Además, otra empresa recibe algo en estos casos: GitHub ve la dirección IP de quien abre la página, como cualquier sitio web; Expo ve la de quien abre la app en Expo Go; y si el navegador solo tiene voces en Internet, el texto de la lección que decides escuchar pasa por ese servicio. La aplicación lo avisa en ese momento.
 
 ## De dónde sale el contenido
 
@@ -59,9 +63,13 @@ npm run dev
 | `npm run contenido` | Revisa lecciones, ejercicios y fuentes |
 | `npm test` | Pruebas de las reglas: corrección, vidas, repaso, exámenes y datos guardados |
 | `npm run test:navegador` | Pruebas de uso en un navegador, con el sitio ya armado |
+| `npm run test:cuenta` | Pruebas de la cuenta y la sincronización con un Firebase de mentira en tu equipo. Pide Java 25 |
 | `npm run peso` | Falla si el sitio pesa más de lo permitido |
 | `npm run scorm` | Crea el paquete para aulas virtuales |
-| `npm run apps` | Copia el sitio a los proyectos de `android/` e `ios/` |
+| `npm run android` | Copia el sitio al proyecto de `android/` |
+| `npm run iphone` | Mete el sitio en la app de `iphone/`, que se abre con `npx expo start` |
+
+Las cuentas necesitan un proyecto de Firebase, que es gratis. Su configuración va en la variable `NUBE`; sin ella, todo funciona igual pero sin la opción de cuenta. Los pasos están en [`nube/LEEME.md`](nube/LEEME.md).
 
 Para cambiar o agregar lecciones no hace falta programar: están en texto dentro de [`contenido/`](contenido), y [`contenido/LEEME.md`](contenido/LEEME.md) explica el formato.
 

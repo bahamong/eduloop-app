@@ -1542,7 +1542,7 @@ body:has(.ronda) {
   align-items: center;
   gap: 0.75rem;
 }
-input:is([type='text'], [type='search'], [type='time']) {
+input:is([type='text'], [type='search'], [type='time'], [type='email'], [type='password']) {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.9rem;
@@ -1551,7 +1551,7 @@ input:is([type='text'], [type='search'], [type='time']) {
   background: var(--fondo);
   font-weight: 500;
 }
-input:is([type='text'], [type='search'], [type='time']):focus {
+input:is([type='text'], [type='search'], [type='time'], [type='email'], [type='password']):focus {
   border-color: var(--cobalto);
   outline: 2px solid var(--cobalto);
   outline-offset: 0;
@@ -1903,6 +1903,69 @@ input:is([type='text'], [type='search'], [type='time']):focus {
   background: var(--azur-suave);
   font-size: 1.8rem;
   font-weight: 780;
+}
+/* Cuenta */
+.cuenta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  width: 100%;
+  max-width: 28rem;
+}
+.cuenta .campo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+.cuenta label {
+  font-weight: 600;
+}
+.cuenta label small {
+  color: var(--tinta-2);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+.cuenta .campo input {
+  max-width: none;
+}
+.cuenta input[readonly] {
+  background: var(--suave);
+}
+.con-boton {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+.con-boton input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.cuenta .acciones {
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.situacion {
+  display: grid;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-left: 6px solid var(--verde);
+  background: var(--suave);
+}
+.situacion.pendiente {
+  border-color: var(--maillot);
+}
+.situacion strong {
+  font-weight: 600;
+}
+.situacion small {
+  color: var(--tinta-2);
+  font-size: 0.9375rem;
+}
+.tira a {
+  color: inherit;
+  font-weight: 600;
+  line-height: 2.75rem;
 }
 .aviso-diario label:not(.interruptor) {
   display: flex;

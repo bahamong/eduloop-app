@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { alLlegar } from '../estado/rutas.ts';
 import { reintentar, type Carga } from '../estado/curso.ts';
 
@@ -80,15 +80,16 @@ export function Espera({ carga, que }: { carga: Carga; que: string }) {
 
 export function Dialogo({ abierto, titulo, cerrar, children }: { abierto: boolean; titulo: string; cerrar: () => void; children: ComponentChildren }) {
   const r = useRef<HTMLDialogElement>(null);
+  const id = useId();
   useEffect(() => {
     const d = r.current!;
     if (abierto && !d.open) d.showModal();
     if (!abierto && d.open) d.close();
   }, [abierto]);
   return (
-    <dialog ref={r} aria-labelledby="dialogo-titulo" onClose={cerrar} onClick={(e) => e.target === r.current && r.current!.close()}>
+    <dialog ref={r} aria-labelledby={id} onClose={cerrar} onClick={(e) => e.target === r.current && r.current!.close()}>
       <div class="dialogo">
-        <h2 id="dialogo-titulo">{titulo}</h2>
+        <h2 id={id}>{titulo}</h2>
         {children}
       </div>
     </dialog>

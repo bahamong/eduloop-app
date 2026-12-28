@@ -24,6 +24,7 @@ const despues: Partial<Record<Vista, () => Promise<Pantalla>>> = {
   glosario: () => import('./vistas/Glosario.tsx').then((m) => m.Glosario),
   progreso: () => import('./vistas/Progreso.tsx').then((m) => m.Progreso),
   ajustes: () => import('./vistas/Ajustes.tsx').then((m) => m.Ajustes),
+  cuenta: () => import('./vistas/Cuenta.tsx').then((m) => m.Cuenta),
   acerca: () => import('./vistas/Acerca.tsx').then((m) => m.Acerca),
 };
 
@@ -76,6 +77,15 @@ function Problema() {
   );
 }
 
+function CuentaCortada() {
+  return (
+    <div class="tira" role="status">
+      <p>Tu cuenta se desconectó en este equipo. Tu avance sigue aquí, pero no se está sincronizando.</p>
+      <a href="#/cuenta">Entrar de nuevo</a>
+    </div>
+  );
+}
+
 function VersionNueva() {
   const [usar, poner] = useState<(() => void) | null>(null);
   useEffect(() => alHaberVersion((f) => poner(() => f)), []);
@@ -100,7 +110,7 @@ export function App() {
   useEffect(() => ponerEnRonda(foco), [foco]);
   const dias = racha(e, diaDe(Date.now()));
   const vidas = vidasAlDia(e.vidas, Date.now()).n;
-  const activa = vista === 'm' || vista === 'leer' ? 'inicio' : vista === 'acerca' ? 'ajustes' : vista;
+  const activa = vista === 'm' || vista === 'leer' ? 'inicio' : vista === 'acerca' || vista === 'cuenta' ? 'ajustes' : vista;
   return (
     <>
       <a class="saltar" href="#contenido" onClick={(ev) => { ev.preventDefault(); document.getElementById('contenido')!.focus(); }}>
@@ -142,6 +152,7 @@ export function App() {
         </header>
       )}
       <Problema />
+      {!enRonda && e.nube?.renovar === '' && vista !== 'cuenta' && <CuentaCortada />}
       {!enRonda && <VersionNueva />}
       <main id="contenido" tabIndex={-1} class={foco ? 'en-foco' : ''}>
         <Contenido vista={vista === 'inicio' && indice.length === 1 ? 'm' : vista} id={vista === 'inicio' && indice.length === 1 ? indice[0]!.id : id} />

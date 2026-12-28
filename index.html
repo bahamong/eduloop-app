@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>EduLoop: el ciclo de vida del software</title>
-    <meta name="description" content="Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Gratis, sin cuenta y sin conexión." />
+    <meta name="description" content="Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Gratis, funciona sin conexión y la cuenta es opcional." />
     <meta name="theme-color" content="#bfe4f6" />
     <meta property="og:title" content="EduLoop: el ciclo de vida del software, vuelta a vuelta" />
-    <meta property="og:description" content="Diez módulos con lecciones cortas, ejercicios y casos reales. Gratis y sin cuenta." />
+    <meta property="og:description" content="Diez módulos con lecciones cortas, ejercicios y casos reales. Gratis, y la cuenta es opcional." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
     <meta property="og:url" content="https://bahamong.github.io/eduloop-app/" />
@@ -18,7 +18,7 @@
     <script>
       // Pone el tema antes de pintar, para que no haya un destello blanco.
       try {
-        var a = (JSON.parse(localStorage.getItem('eduloop')) || {}).ajustes || {};
+        var a = (JSON.parse(window.EduLoop ? EduLoop.datos.eduloop || null : localStorage.getItem('eduloop')) || {}).ajustes || {};
       } catch (e) {
         a = {};
       }

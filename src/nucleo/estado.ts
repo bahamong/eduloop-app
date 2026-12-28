@@ -46,8 +46,11 @@ export interface Ajustes {
   /** Hora del aviso diario ("19:00") o vacío. Solo en las apps. */
   aviso: string;
 }
-export interface Estado {
+/** Lo que viaja a la cuenta. Los ajustes y la práctica a medias son de cada equipo. */
+export interface Progreso {
   v: number;
+  /** Cuántas veces se empezó de cero: así borrar en un equipo no revive con lo que tenga otro. */
+  cero: number;
   perfil: { nombre: string; foto: string };
   puntos: number;
   vidas: Vidas;
@@ -55,13 +58,34 @@ export interface Estado {
   preguntas: Record<string, MarcaPregunta>;
   examenes: Record<string, MarcaExamen>;
   dias: Record<string, MarcaDia>;
+}
+export interface Nube {
+  uid: string;
+  correo: string;
+  /** Permiso para seguir dentro sin escribir la contraseña. Vacío si ya no sirve. */
+  renovar: string;
+  /** Este equipo, con un nombre al azar. */
+  equipo: string;
+  /** Número del último envío que se intentó, y del último que se sabe que llegó. */
+  n: number;
+  visto: number;
+  /** Lo último que este equipo y la cuenta tenían igual. */
+  base: Progreso | null;
+  /** Lo que se envió sin saber todavía si llegó. */
+  pendiente: Progreso | null;
+  /** Última vez que quedó al día. Cero: nunca. */
+  cuando: number;
+}
+export interface Estado extends Progreso {
   sesion: Sesion | null;
   ajustes: Ajustes;
+  nube: Nube | null;
 }
 
 export function estadoNuevo(): Estado {
   return {
     v: VERSION,
+    cero: 0,
     perfil: { nombre: '', foto: '' },
     puntos: 0,
     vidas: { n: VIDAS_MAX, desde: null },
@@ -71,8 +95,11 @@ export function estadoNuevo(): Estado {
     dias: {},
     sesion: null,
     ajustes: { tema: 'auto', contraste: false, dislexia: false, escala: 100, vidas: true, aviso: '' },
+    nube: null,
   };
 }
+
+export const progresoDe = ({ v, cero, perfil, puntos, vidas, lecciones, preguntas, examenes, dias }: Progreso): Progreso => ({ v, cero, perfil, puntos, vidas, lecciones, preguntas, examenes, dias });
 
 // --- Leer datos guardados sin confiar en ellos ---
 
@@ -116,6 +143,26 @@ function leerSesion(x: unknown): Sesion | null {
   };
 }
 
+export function leerProgreso(x: unknown): Progreso | null {
+  const e = esObjeto(x) ? sanear({ ...x, nube: null }) : null;
+  return e && progresoDe(e);
+}
+
+function leerNube(x: unknown): Nube | null {
+  if (!esObjeto(x) || typeof x.uid !== 'string' || !x.uid || typeof x.equipo !== 'string' || !x.equipo) return null;
+  return {
+    uid: x.uid,
+    correo: txt(x.correo, 320),
+    renovar: txt(x.renovar, 5000),
+    equipo: x.equipo,
+    n: ent(x.n),
+    visto: ent(x.visto),
+    base: leerProgreso(x.base),
+    pendiente: leerProgreso(x.pendiente),
+    cuando: num(x.cuando),
+  };
+}
+
 /**
  * Convierte cualquier cosa en un estado válido: lo que no se entiende se reemplaza por su valor inicial
  * y lo demás se conserva. Devuelve null si no parece un progreso de EduLoop.
@@ -130,6 +177,7 @@ export function sanear(x: unknown): Estado | null {
   const foto = txt(pf.foto, 200_000);
   return {
     v: VERSION,
+    cero: ent(x.cero),
     perfil: { nombre: txt(pf.nombre, 40), foto: FOTO.test(foto) ? foto : '' },
     puntos: ent(x.puntos),
     vidas: { n: vidas, desde: vidas === VIDAS_MAX || typeof v.desde !== 'number' ? null : num(v.desde) },
@@ -157,14 +205,15 @@ export function sanear(x: unknown): Estado | null {
       vidas: aj.vidas !== false,
       aviso: typeof aj.aviso === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(aj.aviso) ? aj.aviso : n.ajustes.aviso,
     },
+    nube: leerNube(x.nube),
   };
 }
 
 // --- Unir dos progresos (otra pestaña o un archivo) sin perder nada ---
 
-function unir<T>(a: Record<string, T>, b: Record<string, T>, elegir: (x: T, y: T) => T): Record<string, T> {
+export function unir<T>(a: Record<string, T>, b: Record<string, T>, elegir: (x: T, y: T, clave: string) => T): Record<string, T> {
   const r = { ...a };
-  for (const [k, v] of Object.entries(b)) r[k] = k in r ? elegir(r[k]!, v) : v;
+  for (const [k, v] of Object.entries(b)) r[k] = k in r ? elegir(r[k]!, v, k) : v;
   return r;
 }
 /** La fecha más antigua que no sea cero. */

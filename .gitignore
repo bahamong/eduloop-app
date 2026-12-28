@@ -10,3 +10,7 @@ playwright-report/
 *.jks
 *.keystore
 firma-android.txt
+.expo/
+iphone/web.ts
+iphone/icono.png
+iphone/expo-env.d.ts

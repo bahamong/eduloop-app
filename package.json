@@ -1,6 +1,6 @@
 {
   "name": "eduloop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Aprende el ciclo de vida del software con lecciones cortas, ejercicios y repaso. Web, Android, iOS y SCORM.",
   "private": true,
   "type": "module",
@@ -16,10 +16,13 @@
     "contenido": "node herramientas/validar-contenido.ts",
     "test": "vitest run",
     "test:navegador": "playwright test",
+    "emulador": "npx --yes firebase-tools@16.0.1 emulators:start --config nube/firebase.json --project demo-eduloop",
+    "test:cuenta": "npx --yes firebase-tools@16.0.1 emulators:exec --config nube/firebase.json --project demo-eduloop \"playwright test -c pruebas/cuenta\"",
     "peso": "node herramientas/peso.ts",
     "scorm": "node herramientas/scorm.ts",
     "capturas": "node herramientas/capturas.ts",
-    "apps": "APP=1 npm run build && cap sync"
+    "android": "APP=1 npm run build && cap sync android",
+    "iphone": "APP=expo npm run build && node herramientas/iphone.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -41,7 +44,6 @@
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
-    "@capacitor/ios": "^9.2.1",
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/preferences": "^9.0.3",
     "@capacitor/share": "^9.0.3"

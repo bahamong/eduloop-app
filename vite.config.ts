@@ -41,7 +41,22 @@ function contenido(): Plugin {
   };
 }
 
-/** Política de contenido: el navegador impide que la página cargue o envíe algo a otro sitio. */
+/**
+ * El proyecto de Firebase de las cuentas. Se lee de NUBE, que puede ser el bloque `firebaseConfig` tal como lo copia
+ * la consola de Firebase. Estos datos son públicos por diseño: quién puede leer qué lo deciden las reglas.
+ */
+function nube(): { apiKey: string; projectId: string } | null {
+  const t = process.env.NUBE?.trim();
+  if (!t) return null;
+  const leer = (k: string) => new RegExp(`${k}["']?\\s*:\\s*["']([\\w-]+)["']`).exec(t)?.[1];
+  const [apiKey, projectId] = [leer('apiKey'), leer('projectId')];
+  if (!apiKey || !projectId) throw new Error('NUBE no tiene apiKey y projectId. Copia el bloque firebaseConfig completo de la consola de Firebase.');
+  return { apiKey, projectId };
+}
+const NUBE = nube();
+const SERVICIOS = ['identitytoolkit', 'securetoken', 'firestore'].map((s) => `https://${s}.googleapis.com`);
+
+/** Política de contenido: el navegador impide que la página cargue o envíe algo a otro sitio, salvo a la cuenta. */
 function permisos(html: string): string {
   const guiones = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`);
   const reglas = [
@@ -50,7 +65,7 @@ function permisos(html: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    ["connect-src 'self'", ...(NUBE ? SERVICIOS : [])].join(' '),
     "manifest-src 'self'",
     "worker-src 'self'",
     "base-uri 'none'",
@@ -102,12 +117,41 @@ function primeraCarga(): Plugin {
   };
 }
 
+/** Para la app de iPhone: todo en una sola página, porque Expo Go la recibe como texto y no como carpeta. */
+function unSoloArchivo(): Plugin {
+  return {
+    name: 'un-solo-archivo',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_, paquete) {
+        const html = paquete['index.html'];
+        const trozos = Object.values(paquete).filter((p) => p.type === 'chunk');
+        if (html?.type !== 'asset' || trozos.length !== 1) return this.error(`Debía quedar un solo programa y quedaron ${trozos.length}`);
+        const { fileName, code } = trozos[0]!;
+        const css = Object.values(paquete).find((p) => p.type === 'asset' && p.fileName.endsWith('.css'));
+        if (css?.type !== 'asset') return this.error('Falta la hoja de estilos');
+        html.source = String(html.source)
+          .replace(/\s*<link rel="(?:icon|manifest|apple-touch-icon|stylesheet)"[^>]*>/g, '')
+          .replace(/\s*<meta property="og:[^>]*>/g, '')
+          .replace(/\s*<script type="module"[^>]*><\/script>/, () => `\n    <style>${String(css.source)}</style>\n    <script type="module">${code.replaceAll('</script', '<\\/script')}</script>`);
+        delete paquete[fileName];
+        delete paquete[css.fileName];
+      },
+    },
+  };
+}
+
+const EXPO = process.env.APP === 'expo';
 const paquete = JSON.parse(readFileSync(`${RAIZ}/package.json`, 'utf8')) as { version: string };
 
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(paquete.version) },
-  plugins: [contenido(), primeraCarga()],
-  build: { assetsDir: 'recursos', assetsInlineLimit: 0, target: 'es2022', modulePreload: { polyfill: false } },
+  define: { __APP__: JSON.stringify(process.env.APP ?? ''), __APP_VERSION__: JSON.stringify(paquete.version), __NUBE__: JSON.stringify(NUBE) },
+  plugins: [contenido(), EXPO ? unSoloArchivo() : primeraCarga()],
+  build: EXPO
+    ? { outDir: 'salida/iphone', emptyOutDir: true, copyPublicDir: false, assetsInlineLimit: () => true, target: 'es2022', modulePreload: { polyfill: false }, rolldownOptions: { output: { codeSplitting: false } } }
+    : { assetsDir: 'recursos', assetsInlineLimit: 0, target: 'es2022', modulePreload: { polyfill: false } },
   test: { include: ['pruebas/unidad/**/*.test.ts'] },
 });

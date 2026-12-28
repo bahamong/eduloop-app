@@ -11,6 +11,10 @@ declare module 'virtual:modulos' {
   export default cargar;
 }
 declare const __APP_VERSION__: string;
+/** Para qué se compila: '' la web, '1' el APK, 'expo' la app de iPhone. */
+declare const __APP__: '' | '1' | 'expo';
+/** Proyecto de Firebase para las cuentas, o null si esta copia de EduLoop no las tiene. */
+declare const __NUBE__: { apiKey: string; projectId: string } | null;
 declare module '*.css';
 declare module '*.woff2' {
   const url: string;

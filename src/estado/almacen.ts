@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { combinar, estadoNuevo, sanear, type Estado } from '../nucleo/estado.ts';
+import { combinar, estadoNuevo, progresoDe, sanear, type Estado } from '../nucleo/estado.ts';
 import { vidasAlDia } from '../nucleo/vidas.ts';
 import { modo, nativo } from '../plataforma/modo.ts';
 import { Aviso } from '../nucleo/aviso.ts';
@@ -137,7 +137,12 @@ export function usarEstado(): Estado {
   return actual;
 }
 
-export const exportar = (): string => JSON.stringify({ app: 'EduLoop', ...actual, sesion: null }, null, 1);
+/** Avisa cada vez que cambia algo. */
+export function alCambiar(f: () => void): void {
+  oyentes.add(f);
+}
+
+export const exportar = (): string => JSON.stringify({ app: 'EduLoop', ...progresoDe(actual), ajustes: actual.ajustes }, null, 1);
 
 /** Lee un archivo exportado. Lanza un mensaje para la persona si no sirve. */
 export function leerArchivo(texto: string): Estado {
@@ -146,7 +151,16 @@ export function leerArchivo(texto: string): Estado {
   return e;
 }
 export const sumarProgreso = (otro: Estado) => cambiar((e) => combinar(e, otro));
-export const empezarDeCero = () => cambiar((e) => ({ ...estadoNuevo(), ajustes: e.ajustes }));
+
+/** Borra el avance, también de la última copia buena. Con cuenta, `cero` hace que se borre en los demás equipos. */
+export function empezarDeCero(conCuenta = true): void {
+  cambiar((e) => ({ ...estadoNuevo(), ajustes: e.ajustes, nube: conCuenta ? e.nube : null, cero: conCuenta && e.nube ? e.cero + 1 : 0 }));
+  try {
+    if (modo !== 'aula') for (const k of [RESPALDO, DANADO]) medio.escribir(k, '');
+  } catch {
+    /* Ya se avisa que este navegador no deja guardar. */
+  }
+}
 
 /**
  * La copia manda si el navegador interno perdió los datos o quedó atrás: escribe a disco con unos segundos

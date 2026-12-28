@@ -2,11 +2,15 @@ name: Apps de Android e iOS
 on:
   push:
     branches: [main]
-    paths: [src/**, contenido/**, public/**, android/**, ios/**, index.html, package*.json, capacitor.config.ts, vite.config.ts, pruebas/android/**, herramientas/probar-ios.sh, .github/workflows/apps.yml]
+    paths: [src/**, contenido/**, public/**, android/**, iphone/**, index.html, package*.json, capacitor.config.ts, vite.config.ts, pruebas/android/**, herramientas/*iphone*, .github/workflows/apps.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  # Proyecto de Firebase de las cuentas. Vacío: las apps salen sin la opción de cuenta.
+  NUBE: ${{ vars.NUBE }}
 
 jobs:
   android:
@@ -82,12 +86,12 @@ jobs:
           name: apk
           path: entrega
 
-  ios:
-    name: iOS
+  iphone:
+    name: iPhone en Expo Go
     # Los equipos con macOS tardan en asignarse: un envío nuevo no hace perder el turno.
     # Se usan los de Intel porque los demás se quedan sin cupo y el trabajo se cancela sin empezar.
     concurrency:
-      group: ios-${{ github.ref }}
+      group: iphone-${{ github.ref }}
     runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
@@ -96,46 +100,90 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: '**/package-lock.json'
       - run: npm ci
-      - run: APP=1 npm run build && npx cap sync ios
-      - name: Compilar para el simulador
+      - run: npm ci
+        working-directory: iphone
+      - run: npm run iphone
+      - run: npx tsc --noEmit
+        working-directory: iphone
+      - name: Abrirla con Expo Go en un iPhone simulado
+        run: bash herramientas/probar-iphone.sh
+      - name: Pantallas en el registro
+        if: always()
         run: |
-          set -o pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath salida CODE_SIGNING_ALLOWED=NO build | tail -40
-      - name: Abrir la app en un iPhone simulado
-        run: bash herramientas/probar-ios.sh salida/Build/Products/Release-iphonesimulator/App.app
+          pip3 install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob('test-results/pantallas/*.png')):
+              i = Image.open(f).convert('RGB'); i.thumbnail((900, 900)); b = io.BytesIO(); i.save(b, 'JPEG', quality=70)
+              print('FOTO', f.split('/')[-1], base64.b64encode(b.getvalue()).decode())
+          PY
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pantallas-ios
+          name: pantallas-iphone
           path: test-results
           retention-days: 14
 
+  expo:
+    name: Publicar en Expo Go
+    needs: iphone
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - name: Falta el permiso
+        if: env.EXPO_TOKEN == ''
+        run: echo "::notice::La app de iPhone no se publica hasta guardar el secreto EXPO_TOKEN. La prueba en el iPhone simulado sí corrió."
+      - uses: actions/checkout@v7
+        if: env.EXPO_TOKEN != ''
+      - uses: actions/setup-node@v7
+        if: env.EXPO_TOKEN != ''
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - name: Publicar
+        if: env.EXPO_TOKEN != ''
+        run: |
+          npm ci
+          npm run iphone
+          cd iphone
+          npm ci
+          # Crea el proyecto en Expo la primera vez; después lo encuentra por su nombre.
+          npx --yes eas-cli@28.5.0 init --force --non-interactive
+          npx --yes eas-cli@28.5.0 update --branch production --environment production --platform ios --message "EduLoop $(node -p "require('../package.json').version"), ${GITHUB_SHA::7}" --non-interactive
+
   entregar:
     name: Publicar la versión
-    needs: [android, ios]
+    needs: android
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
-      HAY_FIRMA: ${{ secrets.FIRMA_ANDROID != '' }}
+      LISTO: ${{ secrets.FIRMA_ANDROID != '' && vars.NUBE != '' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        if: env.HAY_FIRMA == 'true'
+        if: env.LISTO == 'true'
         with:
           name: apk
           path: entrega
       - name: Crear la versión si todavía no existe
-        if: env.HAY_FIRMA == 'true'
+        if: env.LISTO == 'true'
         run: |
           V="v$(node -p "require('./package.json').version")"
           if gh release view "$V" > /dev/null 2>&1; then echo "$V ya está publicada"; exit 0; fi
           # La marca va en lo último de main: GitHub no deja ponerla en un envío anterior si después cambió un flujo.
           { cat herramientas/nota-version.md; printf '\nCompilado con el código de %s.\n' "$GITHUB_SHA"; } > nota.md
           gh release create "$V" entrega/*.apk --target main --title "EduLoop ${V#v}" --notes-file nota.md
-      - name: Falta la firma
-        if: env.HAY_FIRMA != 'true'
-        run: echo "::notice::El APK no se publica hasta guardar el secreto FIRMA_ANDROID. Las pruebas de las dos apps sí corrieron."
+      - name: Falta algo
+        if: env.LISTO != 'true'
+        run: echo "::notice::El APK no se publica hasta guardar el secreto FIRMA_ANDROID y la variable NUBE. Las pruebas sí corrieron."

@@ -1,5 +1,6 @@
 import { indice, buscarLeccion, buscarModulo } from '../estado/curso.ts';
 import { usarEstado } from '../estado/almacen.ts';
+import { hayNube } from '../nube/config.ts';
 import { diaDe } from '../nucleo/tiempo.ts';
 import { abreGeneral, aprobado, avanceModulo, avanceTotal, GENERAL, leccionDe, pendientes, siguiente } from '../nucleo/progreso.ts';
 import type { Estado } from '../nucleo/estado.ts';
@@ -114,10 +115,15 @@ export function Inicio() {
             {nuevo ? (
               <>
                 <Titulo pestana="">El ciclo de vida del software, vuelta a vuelta</Titulo>
-                <p>Diez módulos con lecciones cortas y ejercicios. Sin cuenta: tu avance queda en este equipo.</p>
+                <p>Diez módulos con lecciones cortas y ejercicios. {e.nube ? 'Tu avance se guarda en tu cuenta.' : 'Sin cuenta: tu avance queda en este equipo.'}</p>
                 <a class="boton grande" href={paso.href}>
                   Empezar la lección 1
                 </a>
+                {hayNube && !e.nube && (
+                  <a class="centro-cuenta" href="#/cuenta">
+                    Ya tengo una cuenta
+                  </a>
+                )}
               </>
             ) : (
               <>

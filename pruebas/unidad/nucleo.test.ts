@@ -127,10 +127,10 @@ test('el día cambia a medianoche en la hora local', () => {
 });
 
 describe('versión de las apps', () => {
-  test('es la misma en iOS y en package.json (Android la lee de ahí)', () => {
+  test('es la misma en la de iPhone y en package.json (Android la lee de ahí)', () => {
     const raiz = `${import.meta.dirname}/../..`;
     const { version } = JSON.parse(readFileSync(`${raiz}/package.json`, 'utf8')) as { version: string };
-    const ios = [...readFileSync(`${raiz}/ios/App/App.xcodeproj/project.pbxproj`, 'utf8').matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]);
-    expect(new Set(ios)).toEqual(new Set([version]));
+    const iphone = JSON.parse(readFileSync(`${raiz}/iphone/app.json`, 'utf8')) as { expo: { version: string } };
+    expect(iphone.expo.version).toBe(version);
   });
 });

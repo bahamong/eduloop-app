@@ -1,5 +1,6 @@
 import { nativo } from './modo.ts';
 import { Aviso } from '../nucleo/aviso.ts';
+import { pedir } from './expo.ts';
 
 /** Lectura en voz alta con la voz del equipo. */
 export interface Voz {
@@ -40,7 +41,23 @@ function voces(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+async function vozExpo(): Promise<Voz> {
+  if (!(await pedir('hay-voz'))) throw new Aviso(SIN_VOZ);
+  return {
+    enInternet: false,
+    hablar: (texto) =>
+      pedir('hablar', { texto }).then(
+        () => {},
+        () => {
+          throw new Aviso(SE_CORTO);
+        },
+      ),
+    callar: () => void pedir('callar'),
+  };
+}
+
 export async function prepararVoz(): Promise<Voz> {
+  if (__APP__ === 'expo') return vozExpo();
   if (nativo) return vozNativa();
   if (!('speechSynthesis' in window)) throw new Aviso('Este navegador no puede leer en voz alta. Prueba con Chrome, Edge o Safari.');
   const es = (await voces()).filter((v) => v.lang.toLowerCase().startsWith('es'));

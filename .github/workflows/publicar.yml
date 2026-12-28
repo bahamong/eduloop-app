@@ -17,6 +17,9 @@ jobs:
     name: Contenido, lógica y peso
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Proyecto de Firebase de las cuentas. Vacío: el sitio sale sin la opción de cuenta.
+      NUBE: ${{ vars.NUBE }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,10 +68,38 @@ jobs:
           path: test-results
           retention-days: 7
 
+  cuenta:
+    name: Cuenta y sincronización
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/firebase/emulators
+          key: emulador-firebase-16.0.1
+      - run: npm run test:cuenta
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: fallos-cuenta
+          path: test-results
+          retention-days: 7
+
   publicar:
     name: Publicar en GitHub Pages
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: navegador
+    needs: [navegador, cuenta]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -108,3 +139,6 @@ jobs:
       - run: npm run test:navegador -- recorrido rapidez dificiles
         env:
           PUBLICADO: https://bahamong.github.io/eduloop-app/
+      - name: Crear, sincronizar y borrar una cuenta de verdad
+        if: vars.NUBE != ''
+        run: npx playwright test -c pruebas/publicada

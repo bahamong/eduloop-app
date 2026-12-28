@@ -10,6 +10,7 @@ import { programarAviso } from '../plataforma/avisos.ts';
 import { alPoderInstalar, instalar, yaInstalada } from '../plataforma/instalar.ts';
 import { Dialogo, plural, Titulo } from '../componentes/basicos.tsx';
 import { Aviso, explicar } from '../nucleo/aviso.ts';
+import { hayNube } from '../nube/config.ts';
 
 const poner = (a: Partial<TAjustes>) => cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...a } }));
 
@@ -133,6 +134,15 @@ export function Ajustes() {
           </div>
         )}
       </section>
+      {hayNube && (
+        <section>
+          <h2>Tu cuenta</h2>
+          <p>{e.nube ? <>Tu avance se sincroniza con la cuenta <strong>{e.nube.correo}</strong>.</> : 'Con una cuenta, lo que haces en el celular aparece en el computador, y al revés.'}</p>
+          <a class="boton suave" href="#/cuenta">
+            {e.nube ? 'Ver la cuenta' : 'Entrar o crear una cuenta'}
+          </a>
+        </section>
+      )}
       {modo !== 'aula' && (
         <>
           <section>
@@ -170,7 +180,7 @@ export function Ajustes() {
           </section>
           <section>
             <h2>Tu progreso</h2>
-            <p>Se guarda solo en este equipo. Para pasarlo a otro, guarda el archivo y ábrelo allá.</p>
+            <p>{e.nube ? 'Está en este equipo y en tu cuenta. También puedes guardar una copia en un archivo.' : `Se guarda solo en este equipo. Para pasarlo a otro, ${hayNube ? 'usa una cuenta, o ' : ''}guarda el archivo y ábrelo allá.`}</p>
             <div class="acciones">
               <button class="boton" onClick={intentar(() => entregar(`progreso-${new Date().toLocaleDateString('en-CA')}.eduloop.json`, exportar()))}>
                 Guardar en un archivo
@@ -222,8 +232,8 @@ export function Ajustes() {
           </>
         )}
       </Dialogo>
-      <Dialogo abierto={borrando} titulo="¿Borrar tu progreso de este equipo?" cerrar={() => borrar(false)}>
-        <p>Se borran {resumen(e)}, junto con tu nombre y tu foto. No se puede deshacer. Si quieres conservarlo, guárdalo antes en un archivo.</p>
+      <Dialogo abierto={borrando} titulo={e.nube ? '¿Borrar tu progreso de todos tus equipos?' : '¿Borrar tu progreso de este equipo?'} cerrar={() => borrar(false)}>
+        <p>Se borran {resumen(e)}, junto con tu nombre y tu foto{e.nube && ', aquí, en tu cuenta y en los demás equipos donde la uses'}. No se puede deshacer. Si quieres conservarlo, guárdalo antes en un archivo.</p>
         <div class="acciones">
           <button
             class="boton peligro"

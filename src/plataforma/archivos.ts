@@ -1,8 +1,10 @@
 import { nativo } from './modo.ts';
+import { pedir } from './expo.ts';
 import { Aviso } from '../nucleo/aviso.ts';
 
 /** Entrega un archivo de texto: descarga en el navegador, menú de compartir en las apps. */
 export async function entregar(nombre: string, texto: string): Promise<void> {
+  if (__APP__ === 'expo') return void (await pedir('compartir', { nombre, texto }));
   if (nativo) {
     const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
     const { uri } = await Filesystem.writeFile({ path: nombre, data: texto, directory: Directory.Cache, encoding: Encoding.UTF8 });
