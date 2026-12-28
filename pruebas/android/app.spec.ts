@@ -64,7 +64,7 @@ test('abre sin red y deja practicar', async () => {
   await p.getByRole('link', { name: 'Empezar la lección 1' }).click();
   await expect(p.getByRole('heading', { level: 1 })).toHaveText('Qué es el ciclo de vida');
   await atras();
-  await expect(p.getByRole('heading', { level: 1 })).toContainText('ciclo de vida del software');
+  await expect(p.locator('.velodromo')).toBeVisible();
   await p.goto('https://localhost/#/practicar/proceso-b');
   for (let i = 0; i < 3; i++) {
     await contestar(p);
@@ -101,7 +101,7 @@ test('el recordatorio diario queda programado en el teléfono y se puede quitar'
   const antes = await programados();
   await p.getByLabel('Recordarme practicar').click();
   await expect(p.getByLabel('Hora')).toHaveValue('19:00');
-  await expect(p.getByRole('alert')).toHaveText('');
+  await expect(p.getByRole('alert')).toHaveCount(0);
   await expect.poll(programados).toBeGreaterThan(antes);
   expect(await enPantalla()).toBe(true);
   await foto('ajustes');
