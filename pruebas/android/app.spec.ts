@@ -8,9 +8,18 @@ const FOTOS = `${import.meta.dirname}/../../test-results/pantallas`;
 let equipo: AndroidDevice;
 
 const orden = async (o: string) => (await equipo.shell(o)).toString();
+const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Qué se cerró y cuándo, para contarlo si una prueba falla. */
+const cortes: string[] = [];
+const anotar = (que: string) => () => void cortes.push(`${new Date().toISOString()} ${que}`);
 async function abrir(): Promise<Page> {
   await orden(`am start -W -n ${APP}/.MainActivity`);
-  const pagina = await (await equipo.webView({ pkg: APP }, { timeout: 60_000 })).page();
+  const vista = await equipo.webView({ pkg: APP }, { timeout: 60_000 });
+  vista.on('close', anotar('se fue el WebView'));
+  const pagina = await vista.page();
+  pagina.on('close', anotar('se cerró la página'));
+  pagina.on('crash', anotar('se cayó la página'));
+  pagina.context().on('close', anotar('se cortó la conexión con el WebView'));
   await expect(pagina.locator('main h1, main #enunciado').first()).toBeVisible();
   return pagina;
 }
@@ -18,6 +27,21 @@ const cerrar = () => orden(`am force-stop ${APP}`);
 const atras = () => orden('input keyevent KEYCODE_BACK');
 const foto = (nombre: string) => equipo.screenshot({ path: `${FOTOS}/android-${nombre}.png` });
 const enPantalla = async () => (await orden('dumpsys window | grep mCurrentFocus')).includes(APP);
+/** Recién encendido, el emulador ocupa todo el procesador con sus apps de fábrica. Se espera a que quede libre al menos un 40 %. */
+async function esperarCalma(): Promise<void> {
+  const nucleos = Number(await orden('nproc')) || 1;
+  const medir = async () => (await orden('cat /proc/uptime')).trim().split(' ').map(Number) as [number, number];
+  const fin = Date.now() + 90_000;
+  let libre = 0;
+  let antes = await medir();
+  while (libre < 0.4 && Date.now() < fin) {
+    await pausa(4000);
+    const ahora = await medir();
+    libre = (ahora[1] - antes[1]) / ((ahora[0] - antes[0]) * nucleos);
+    antes = ahora;
+  }
+  console.log(`Emulador: ${Math.round(libre * 100)} % libre a los ${Math.round(antes[0])} s de encendido`);
+}
 /** Mayor contraste entre el fondo de la franja de arriba y lo que se dibuja en ella: la hora, la red, la batería. */
 async function contrasteDeLaHora(p: Page): Promise<number> {
   const png = (await equipo.screenshot()).toString('base64');
@@ -39,20 +63,23 @@ async function contrasteDeLaHora(p: Page): Promise<number> {
 }
 
 test.beforeAll(async () => {
+  test.setTimeout(240_000);
   mkdirSync(FOTOS, { recursive: true });
   [equipo] = (await _android.devices()) as [AndroidDevice];
   // Las apps de fábrica del emulador se traban al arrancar y su aviso queda encima de EduLoop.
   await orden('settings put global hide_error_dialogs 1');
   await orden('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
   await equipo.installApk(process.env.APK!);
+  await esperarCalma();
 });
 test.afterAll(() => equipo?.close());
 test.afterEach(async ({}, info) => {
   if (info.status === info.expectedStatus) return;
   // Si lo que se cortó fue la conexión con el teléfono, se espera a que vuelva para poder contar qué pasó. La prueba ya falló.
   const fin = Date.now() + 20_000;
-  while (!(await orden('echo hola').catch(() => '')).includes('hola') && Date.now() < fin) await new Promise((r) => setTimeout(r, 500));
+  while (!(await orden('echo hola').catch(() => '')).includes('hola') && Date.now() < fin) await pausa(500);
   console.log('Encendido hace:', await orden('cat /proc/uptime'), 'App:', await orden(`pidof ${APP}`));
+  console.log('Cortes:', cortes.slice(-8).join(' | ') || 'ninguno');
   console.log(await orden('dumpsys webviewupdate | grep -i current'));
   console.log(await orden("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow'"));
   console.log((await orden('logcat -b all -d -t 6000')).split('\n').filter((l) => /capacitor|chromium|InputDispatcher|ANR|adbd|lowmemorykiller|am_(proc_died|kill|crash)|SurfaceFlinger: .*(died|start)|FATAL|WindowManager.*(focus|Focus)/i.test(l)).slice(-90).join('\n'));
@@ -103,17 +130,20 @@ test('el recordatorio diario queda programado en el teléfono y se puede quitar'
   let p = await abrir();
   await p.goto('https://localhost/#/ajustes');
   const programados = async () => (await orden('dumpsys alarm')).split('\n').filter((l) => /(RTC|ELAPSED).*#/.test(l) && l.includes(APP)).length;
+  // La copia llega al disco del teléfono enseguida. El navegador interno tarda más, así que al matar la app manda la copia.
+  const enDisco = async () => (await orden(`su 0 cat /data/data/${APP}/shared_prefs/CapacitorStorage.xml`)).replaceAll('&quot;', '"');
   const antes = await programados();
   await p.getByLabel('Recordarme practicar').click();
   await expect(p.getByLabel('Hora')).toHaveValue('19:00');
   await expect(p.getByRole('alert')).toHaveCount(0);
   await expect.poll(programados).toBeGreaterThan(antes);
+  await expect.poll(enDisco, { timeout: 2000, intervals: [50] }).toContain('"aviso":"19:00"');
   expect(await enPantalla()).toBe(true);
   await foto('ajustes');
   await p.getByLabel('Recordarme practicar').click();
   await expect(p.getByLabel('Hora')).toHaveCount(0);
   await expect.poll(programados).toBe(antes);
-  // Cierre forzado enseguida: el navegador interno aún no ha escrito a disco.
+  await expect.poll(enDisco, { timeout: 2000, intervals: [50] }).toContain('"aviso":""');
   await cerrar();
   p = await abrir();
   await p.goto('https://localhost/#/ajustes');
