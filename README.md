@@ -63,7 +63,7 @@ npm run dev
 | `npm run contenido` | Revisa lecciones, ejercicios y fuentes |
 | `npm test` | Pruebas de las reglas: corrección, vidas, repaso, exámenes y datos guardados |
 | `npm run test:navegador` | Pruebas de uso en un navegador, con el sitio ya armado |
-| `npm run test:cuenta` | Pruebas de la cuenta y la sincronización con un Firebase de mentira en tu equipo. Pide Java 25 |
+| `npm run test:cuenta` | Pruebas de la cuenta y la sincronización con un Firebase simulado en tu equipo. Pide Java 25 |
 | `npm run peso` | Falla si el sitio pesa más de lo permitido |
 | `npm run scorm` | Crea el paquete para aulas virtuales |
 | `npm run android` | Copia el sitio al proyecto de `android/` |

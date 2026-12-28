@@ -1,4 +1,6 @@
-# Activar las cuentas
+# Cuentas y sincronización
+
+## Activar las cuentas
 
 Las cuentas usan un proyecto de Firebase con el plan gratis (Spark), que no pide tarjeta.
 
@@ -20,3 +22,16 @@ El flujo [Firebase](https://github.com/bahamong/eduloop-app/actions/workflows/fi
 3. Borra el archivo del equipo.
 
 Esa llave **sí es secreta**: permite leer y cambiar los datos de todas las cuentas. No va en el código ni en un chat. Para anularla, abre [las cuentas de servicio en Google Cloud](https://console.cloud.google.com/iam-admin/serviceaccounts), entra en `firebase-adminsdk`, pestaña **Claves**, y bórrala. El registro de GitHub es público, así que el flujo solo escribe cantidades.
+
+## Cómo funciona la sincronización
+
+La app siempre guarda primero en el equipo; la cuenta es una copia que se mezcla. Cada equipo recuerda el último avance en el que estuvo de acuerdo con la cuenta. Al sincronizar compara tres versiones (ese acuerdo, lo del equipo y lo de la cuenta) y suma solo lo nuevo de cada lado, así que dos equipos pueden avanzar a la vez.
+
+- Primero trae y guarda; después envía. Si se corta a la mitad, nada se pierde.
+- Antes de enviar anota el número de envío. Si la respuesta no llega, sabe después si el envío entró o no, y no lo suma dos veces.
+- Si otro equipo escribió mientras tanto, Firebase rechaza el envío y la app vuelve a traer y mezclar.
+- El tema, la letra y la práctica a medias son de cada equipo y no se sincronizan.
+
+La lógica se prueba con miles de recorridos al azar de varios equipos con cortes de red, y la aplicación completa contra el emulador oficial de Firebase.
+
+**Por qué Firebase.** Tiene plan gratis sin tarjeta y no se apaga por falta de uso; Supabase pausa los proyectos gratis tras una semana sin actividad. Se usa por su dirección web, sin su librería, que pesaría más que toda la aplicación.
