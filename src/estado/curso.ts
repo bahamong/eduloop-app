@@ -35,14 +35,14 @@ export function preguntaLista(id: string): Pregunta | undefined {
 export const leccionLista = (modulo: string, id: string): LeccionCompleta | undefined =>
   listos.get(modulo)?.lecciones.find((l) => l.id === id);
 
-export type Carga = { estado: 'cargando' } | { estado: 'listo' } | { estado: 'error'; reintentar: () => void };
+export type Carga = { estado: 'cargando' } | { estado: 'listo' } | { estado: 'error' };
 
 /** Baja los módulos que hagan falta. Si ya están, responde de una vez sin parpadeo. */
 export function usarModulos(ids: string[]): Carga {
   const clave = [...new Set(ids)].join();
   const yaEsta = clave.split(',').every((id) => !id || listos.has(id));
   const [fallo, ponerFallo] = useState('');
-  const [intento, otro] = useState(0);
+  const [, otro] = useState(0);
   useEffect(() => {
     if (yaEsta) return;
     let vivo = true;
@@ -51,15 +51,17 @@ export function usarModulos(ids: string[]): Carga {
       () => vivo && ponerFallo(clave),
     );
     return () => void (vivo = false);
-  }, [clave, intento]);
+  }, [clave]);
   if (yaEsta) return { estado: 'listo' };
-  if (fallo === clave)
-    return {
-      estado: 'error',
-      reintentar: () => {
-        ponerFallo('');
-        otro((n) => n + 1);
-      },
-    };
-  return { estado: 'cargando' };
+  return { estado: fallo === clave ? 'error' : 'cargando' };
+}
+
+/**
+ * Vuelve a cargar la página si ya hay red. No basta con pedir otra vez el módulo:
+ * hay navegadores que recuerdan el fallo de un import() y no lo repiten.
+ */
+export async function reintentar(): Promise<boolean> {
+  const hay = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false);
+  if (hay) location.reload();
+  return hay;
 }

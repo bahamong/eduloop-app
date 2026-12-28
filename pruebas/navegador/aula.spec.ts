@@ -16,7 +16,7 @@ test.beforeAll(({}, info) => {
 
 const TIPOS: Record<string, string> = { html: 'text/html', js: 'text/javascript', svg: 'image/svg+xml', woff2: 'font/woff2' };
 
-/** Un aula mínima que cumple lo que SCORM 1.2 pide y apunta todo lo que recibe. */
+/** Un aula mínima que cumple lo que SCORM 1.2 pide y apunta todo lo que recibe. No declara UTF-8, como algunas aulas viejas. */
 async function abrirEnAula(page: Page, modulo: string, cmi: Record<string, string>): Promise<void> {
   await page.route('https://aula.prueba/**', (r) => {
     const ruta = new URL(r.request().url()).pathname.slice(1);

@@ -6,6 +6,9 @@ type Api = NonNullable<typeof aula>;
 /** Límite de `cmi.suspend_data` en SCORM 1.2. */
 export const TOPE = 4096;
 
+/** Solo letras sin tilde ni eñe, escritas como \\u00f3: hay aulas que dañan las demás al guardar. */
+const llano = (x: Estado) => JSON.stringify(x).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
 /** Quita lo prescindible hasta que quepa. El avance y la nota nunca se quitan. */
 export function achicar(e: Estado): string {
   const dias = Object.fromEntries(Object.entries(e.dias).slice(-8));
@@ -14,7 +17,7 @@ export function achicar(e: Estado): string {
     { ...e, perfil: { nombre: '', foto: '' }, dias: {} },
     { ...e, perfil: { nombre: '', foto: '' }, dias: {}, sesion: null },
   ];
-  return intentos.map((x) => JSON.stringify(x)).find((t) => t.length <= TOPE) ?? JSON.stringify({ ...intentos[2], preguntas: {} });
+  return intentos.map(llano).find((t) => t.length <= TOPE) ?? llano({ ...intentos[2]!, preguntas: {} });
 }
 
 /** Guarda en el aula virtual (SCORM 1.2) en vez del navegador, y le entrega la nota del examen. */

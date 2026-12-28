@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { buscarLeccion, indice, moduloDePregunta, preguntaLista, usarModulos } from '../estado/curso.ts';
 import { cambiar, usarEstado, ver } from '../estado/almacen.ts';
 import * as juego from '../nucleo/juego.ts';
@@ -97,7 +97,8 @@ function Ronda({ salir, alTerminar }: { salir: string; alTerminar: () => void })
   const semilla = hecha?.semilla ?? s.semilla + (s.falladas.includes(p?.id ?? '') ? 1 : 0);
   const pct = ((s.total - s.cola.length) / s.total) * 100;
 
-  useEffect(() => {
+  // Antes de pintar: quien use el teclado muy rápido no debe encontrar el foco en el lugar viejo.
+  useLayoutEffect(() => {
     if (hecha) panel.current?.focus({ preventScroll: true });
     else {
       scrollTo(0, 0);

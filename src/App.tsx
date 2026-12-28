@@ -45,8 +45,7 @@ function Contenido({ vista, id }: { vista: Vista; id: string }) {
     return () => void (vivo = false);
   }, [vista]);
   if (V) return <V key={`${vista}/${id}`} id={id} />;
-  // El navegador recuerda una descarga fallida: para reintentar hay que volver a cargar la página.
-  return <Espera key={vista} carga={fallo ? { estado: 'error', reintentar: () => location.reload() } : { estado: 'cargando' }} que="esta pantalla" />;
+  return <Espera key={vista} carga={{ estado: fallo ? 'error' : 'cargando' }} que="esta pantalla" />;
 }
 
 const MENU: { vista: Vista; href: string; texto: string; icono: NombreIcono }[] = [

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { corregir, leerNumero, solucion } from '../../src/nucleo/corregir.ts';
 import { desordenar, generador } from '../../src/nucleo/azar.ts';
@@ -123,4 +124,13 @@ test('el día cambia a medianoche en la hora local', () => {
   const despues = new Date(2026, 5, 11, 0, 1).getTime();
   expect(diaDe(despues) - diaDe(antes)).toBe(1);
   expect(diaDe(new Date(2026, 5, 10, 0, 1).getTime())).toBe(diaDe(antes));
+});
+
+describe('versión de las apps', () => {
+  test('es la misma en iOS y en package.json (Android la lee de ahí)', () => {
+    const raiz = `${import.meta.dirname}/../..`;
+    const { version } = JSON.parse(readFileSync(`${raiz}/package.json`, 'utf8')) as { version: string };
+    const ios = [...readFileSync(`${raiz}/ios/App/App.xcodeproj/project.pbxproj`, 'utf8').matchAll(/MARKETING_VERSION = ([\d.]+);/g)].map((m) => m[1]);
+    expect(new Set(ios)).toEqual(new Set([version]));
+  });
 });

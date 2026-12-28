@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { alLlegar } from '../estado/rutas.ts';
-import type { Carga } from '../estado/curso.ts';
+import { reintentar, type Carga } from '../estado/curso.ts';
 
 const TRAZOS = {
   pista: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6Z M12 4v4',
@@ -55,6 +55,7 @@ export function Vuelta({ pct, texto, ancho = 44 }: { pct: number; texto?: string
 
 export function Espera({ carga, que }: { carga: Carga; que: string }) {
   const [tarda, ponerTarda] = useState(false);
+  const [sigue, ponerSigue] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => ponerTarda(true), 300);
     return () => clearTimeout(t);
@@ -64,9 +65,10 @@ export function Espera({ carga, que }: { carga: Carga; que: string }) {
       <div class="aviso" role="alert">
         <h1 tabIndex={-1}>No se pudo abrir {que}</h1>
         <p>Parece que no hay conexión y esta parte todavía no se había guardado en tu equipo. Revisa la red y toca Reintentar.</p>
-        <button class="boton" onClick={carga.reintentar}>
+        <button class="boton" onClick={() => void reintentar().then((hay) => ponerSigue(!hay))}>
           Reintentar
         </button>
+        {sigue && <p>Todavía no hay conexión.</p>}
       </div>
     );
   return (

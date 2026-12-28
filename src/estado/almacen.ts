@@ -127,4 +127,5 @@ export function conectarEspejo(escribir: (t: string) => void, texto: string | nu
   espejo = escribir;
   const copia = interpretar(texto);
   if (copia && !Object.keys(actual.preguntas).length && !Object.keys(actual.lecciones).length) cambiar(() => copia);
+  else escribir(JSON.stringify(actual));
 }

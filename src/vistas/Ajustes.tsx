@@ -171,7 +171,7 @@ export function Ajustes() {
             <h2>Tu progreso</h2>
             <p>Se guarda solo en este equipo. Para pasarlo a otro, guarda el archivo y ábrelo allá.</p>
             <div class="acciones">
-              <button class="boton" onClick={intentar(() => entregar(`progreso-${new Date().toISOString().slice(0, 10)}.eduloop.json`, exportar()))}>
+              <button class="boton" onClick={intentar(() => entregar(`progreso-${new Date().toLocaleDateString('en-CA')}.eduloop.json`, exportar()))}>
                 Guardar en un archivo
               </button>
               <button class="boton suave" onClick={() => entrada.current!.click()}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { buscarModulo, indice, moduloDePregunta, preguntaLista, usarModulos } from '../estado/curso.ts';
 import { cambiar, usarEstado } from '../estado/almacen.ts';
 import * as juego from '../nucleo/juego.ts';
@@ -106,7 +106,7 @@ function Hoja({ nombre, entregar, salir }: { nombre: string; entregar: () => voi
   const vacias = s.cola.filter((q) => !lista(q)).length;
   const ultima = s.pos === s.total - 1;
   const mover = (n: number) => cambiar((x) => juego.irAPregunta(x, n));
-  useEffect(() => {
+  useLayoutEffect(() => {
     scrollTo(0, 0);
     document.title = `Pregunta ${s.pos + 1} | ${nombre}`;
     document.querySelector<HTMLElement>('#enunciado')?.focus({ preventScroll: true });

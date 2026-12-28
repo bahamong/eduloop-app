@@ -1,0 +1,7 @@
+{
+  "images" : [
+    { "idiom" : "universal", "filename" : "arranque.png" },
+    { "idiom" : "universal", "filename" : "arranque-oscuro.png", "appearances" : [{ "appearance" : "luminosity", "value" : "dark" }] }
+  ],
+  "info" : { "version" : 1, "author" : "xcode" }
+}

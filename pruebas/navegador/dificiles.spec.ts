@@ -30,6 +30,10 @@ test('si una lección no se puede bajar, lo dice y deja reintentar', async ({ br
   await page.route(/recursos\/pruebas-.*\.js/, (r) => (cortada ? r.abort() : r.continue()));
   await page.goto('./#/leer/pruebas-b');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('No se pudo abrir la lección');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(page.getByText('Todavía no hay conexión.')).toBeVisible();
+  await context.setOffline(false);
   cortada = false;
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Probar con intención');
