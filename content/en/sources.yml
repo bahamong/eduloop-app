@@ -1,0 +1,40 @@
+pressman: { text: "R. Pressman and B. Maxim, Software Engineering: A Practitioner’s Approach, 9th ed., McGraw-Hill" }
+swebok: { text: "IEEE Computer Society, Guide to the Software Engineering Body of Knowledge (SWEBOK), v4.0, 2024", url: "https://www.computer.org/education/bodies-of-knowledge/software-engineering" }
+iso12207: { text: "ISO/IEC/IEEE 12207:2017, Software life cycle processes", url: "https://www.iso.org/standard/63712.html" }
+ariane: { text: "J. L. Lions et al., Ariane 5 Flight 501 Failure, report by the inquiry board (ESA and CNES), 1996", url: "https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html" }
+royce: { text: "W. W. Royce, Managing the Development of Large Software Systems, IEEE WESCON, 1970", url: "https://faculty.washington.edu/hazeline/misc/reserve/royce_waterfall.pdf" }
+boehm: { text: "B. Boehm, A Spiral Model of Software Development and Enhancement, IEEE Computer, 1988" }
+manifesto: { text: "Manifesto for Agile Software Development, 2001", url: "https://agilemanifesto.org/iso/en/manifesto.html" }
+scrum: { text: "K. Schwaber and J. Sutherland, The Scrum Guide, 2020", url: "https://scrumguides.org/scrum-guide.html" }
+kanban: { text: "The Kanban Guide, 2025", url: "https://kanbanguides.org/the-kanban-guide/" }
+xp: { text: "K. Beck and C. Andres, Extreme Programming Explained, 2nd ed., Addison-Wesley, 2004" }
+lascad: { text: "Report of the Inquiry into the London Ambulance Service, South West Thames Regional Health Authority, 1993", url: "https://www.dcs.gla.ac.uk/~johnson/teaching/safety/reports/las.pdf" }
+invest: { text: "B. Wake, INVEST in Good Stories, and SMART Tasks, 2003", url: "https://xp123.com/articles/invest-in-good-stories-and-smart-tasks/" }
+iso25010: { text: "ISO/IEC 25010:2023, Product quality model", url: "https://www.iso.org/standard/78176.html" }
+gherkin: { text: "Cucumber, Gherkin Reference", url: "https://cucumber.io/docs/gherkin/reference/" }
+uml: { text: "Object Management Group, Unified Modeling Language 2.5.1, 2017", url: "https://www.omg.org/spec/UML/2.5.1" }
+coupling: { text: "W. Stevens, G. Myers and L. Constantine, Structured Design, IBM Systems Journal, 1974" }
+martin: { text: "R. C. Martin, Clean Architecture, Prentice Hall, 2017" }
+gof: { text: "E. Gamma, R. Helm, R. Johnson and J. Vlissides, Design Patterns, Addison-Wesley, 1994" }
+mco: { text: "Mars Climate Orbiter Mishap Investigation Board, Phase I Report, NASA, 1999", url: "https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" }
+progit: { text: "S. Chacon and B. Straub, Pro Git, 2nd ed.", url: "https://git-scm.com/book/en/v2" }
+fowler: { text: "M. Fowler, Refactoring, 2nd ed., Addison-Wesley, 2018", url: "https://refactoring.com/" }
+ci: { text: "M. Fowler, Continuous Integration", url: "https://martinfowler.com/articles/continuousIntegration.html" }
+heartbleed: { text: "CISA, OpenSSL 'Heartbleed' vulnerability (CVE-2014-0160), alert TA14-098A, 2014", url: "https://www.cisa.gov/news-events/alerts/2014/04/08/openssl-heartbleed-vulnerability-cve-2014-0160" }
+mccabe: { text: "T. McCabe, A Complexity Measure, IEEE Transactions on Software Engineering, 1976" }
+istqb: { text: "ISTQB, Certified Tester Foundation Level (CTFL) syllabus, v4.0", url: "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0" }
+therac: { text: "N. Leveson and C. Turner, An Investigation of the Therac-25 Accidents, IEEE Computer, 1993", url: "https://web.mit.edu/6.033/2004/wwwdocs/papers/Therac_1.html" }
+tdd: { text: "K. Beck, Test-Driven Development: By Example, Addison-Wesley, 2002" }
+knight: { text: "U.S. Securities and Exchange Commission, Order 34-70694 against Knight Capital Americas LLC, 2013", url: "https://www.sec.gov/news/press-release/2013-222" }
+dora: { text: "DORA, Software delivery performance metrics", url: "https://dora.dev/guides/dora-metrics/" }
+humble: { text: "J. Humble and D. Farley, Continuous Delivery, Addison-Wesley, 2010" }
+sre: { text: "B. Beyer et al., Site Reliability Engineering, Google and O'Reilly, 2016", url: "https://sre.google/sre-book/table-of-contents/" }
+iso14764: { text: "ISO/IEC/IEEE 14764:2022, Software maintenance", url: "https://www.iso.org/standard/80710.html" }
+semver: { text: "Semantic Versioning 2.0.0", url: "https://semver.org/" }
+lehman: { text: "M. Lehman, Programs, Life Cycles, and Laws of Software Evolution, Proceedings of the IEEE, 1980" }
+log4j: { text: "Apache Software Foundation, Apache Log4j Security Vulnerabilities (CVE-2021-44228)", url: "https://logging.apache.org/security.html" }
+feathers: { text: "M. Feathers, Working Effectively with Legacy Code, Prentice Hall, 2004" }
+gao: { text: "U.S. Government Accountability Office, Healthcare.gov: Ineffective Planning and Oversight Practices, GAO-14-694, 2014", url: "https://www.gao.gov/products/gao-14-694" }
+brooks: { text: "F. Brooks, The Mythical Man-Month, Addison-Wesley, 1975" }
+pmbok: { text: "Project Management Institute, A Guide to the Project Management Body of Knowledge (PMBOK Guide)" }
+cohn: { text: "M. Cohn, Agile Estimating and Planning, Prentice Hall, 2005" }

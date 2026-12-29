@@ -1,0 +1,7 @@
+title: Requirements
+short: Requirements
+description: Finding out what is needed, writing it without ambiguity and deciding what goes first.
+goals:
+  - Separate functional from non-functional requirements
+  - Write user stories with acceptance criteria
+  - Prioritize and negotiate the scope

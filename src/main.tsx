@@ -1,32 +1,34 @@
 import { render } from 'preact';
-import './estilos/app.css';
+import './styles/app.css';
 import { App } from './App.tsx';
-import { iniciar, ver } from './estado/almacen.ts';
-import { hayNube } from './nube/config.ts';
-import { aula, moduloAula, nativo } from './plataforma/modo.ts';
-import { escucharInstalacion } from './plataforma/instalar.ts';
-import { guardarSinConexion } from './plataforma/sinConexion.ts';
+import { start, state } from './state/store.ts';
+import { changeLanguage } from './state/course.ts';
+import { hasCloud } from './cloud/config.ts';
+import { lmsApi, lmsModule, native } from './platform/mode.ts';
+import { listenForInstall } from './platform/install.ts';
+import { saveForOffline } from './platform/offline.ts';
 
-async function arrancar(): Promise<void> {
-  if (moduloAula) {
-    const { conectarAula } = await import('./plataforma/aula.ts');
-    iniciar(conectarAula(aula, moduloAula));
+async function launch(): Promise<void> {
+  if (lmsModule) {
+    const { connectLms } = await import('./platform/lms.ts');
+    start(connectLms(lmsApi, lmsModule));
   } else if (__APP__ === 'expo') {
-    const m = await import('./plataforma/expo.ts');
-    iniciar(m.medio);
-    m.conectarExpo(ver);
-  } else iniciar();
-  escucharInstalacion();
-  const raiz = document.getElementById('app')!;
-  raiz.textContent = '';
-  render(<App />, raiz);
-  if (__APP__ !== 'expo' && nativo) void import('./plataforma/telefono.ts').then((m) => m.conectarTelefono());
-  // Después de pintar, para no competir con la primera carga.
-  const despues = () => {
-    guardarSinConexion();
-    if (hayNube && ver().nube) void import('./nube/nube.ts').then((m) => m.conectar());
+    const m = await import('./platform/expo.ts');
+    start(m.storage);
+    m.connectExpo(state);
+  } else start();
+  listenForInstall();
+  await changeLanguage(state().settings.language);
+  const root = document.getElementById('app')!;
+  root.textContent = '';
+  render(<App />, root);
+  if (__APP__ !== 'expo' && native) void import('./platform/phone.ts').then((m) => m.connectPhone());
+  // After painting, so as not to compete with the first load.
+  const later = () => {
+    saveForOffline();
+    if (hasCloud && state().link) void import('./cloud/cloud.ts').then((m) => m.connect());
   };
-  if (document.readyState === 'complete') despues();
-  else addEventListener('load', despues, { once: true });
+  if (document.readyState === 'complete') later();
+  else addEventListener('load', later, { once: true });
 }
-void arrancar();
+void launch();

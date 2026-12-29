@@ -1,0 +1,87 @@
+# The words inside each drawing of ../diagrams.
+layers:
+  presentation: "Presentation"
+  presentation-note: "what people see"
+  logic: "Business logic"
+  logic-note: "the rules"
+  access: "Data access"
+  access-note: "save and look up"
+  database: "Database"
+
+waterfall:
+  communication: "Communication"
+  planning: "Planning"
+  modeling: "Modeling"
+  construction: "Construction"
+  deployment: "Deployment"
+
+cycle:
+  communication: "Communication"
+  planning: "Planning"
+  modeling: "Modeling"
+  construction: "Construction"
+  deployment: "Deployment"
+  again: "another lap"
+
+spiral:
+  risks: "Assess risks"
+  develop: "Develop"
+  plan: "Plan"
+  goals: "Objectives"
+
+kanban:
+  todo: "To do"
+  doing: "In progress"
+  doing-limit: "max. 3"
+  review: "In review"
+  review-limit: "max. 2"
+  done: "Done"
+
+pipeline:
+  change: "Change"
+  build: "Build"
+  tests: "Tests"
+  staging: "Staging"
+  production: "Production"
+
+pyramid:
+  system: "System"
+  integration: "Integration"
+  unit: "Unit"
+  slow: "slow, few"
+
+branches:
+  main: "main"
+  yours: "your branch, with its commits"
+  review: "review"
+  merge: "merge"
+
+critical-path:
+  a: "2 days"
+  b: "5 days"
+  c: "2 days"
+  d: "2 days"
+
+scrum:
+  product: "Product"
+  backlog: "Backlog"
+  sprint: "Sprint"
+  sprint-note: "a month or less"
+  daily: "Daily Scrum"
+  daily-note: "every day"
+  increment: "Increment"
+  back: "Review and Retrospective: what you learn goes back in"
+
+triangle:
+  scope: "Scope"
+  time: "Time"
+  cost: "Cost"
+  quality: "Quality"
+
+version:
+  major: "MAJOR"
+  major-note: "breaks something"
+  minor: "MINOR"
+  minor-note: "adds something"
+  patch: "PATCH"
+  patch-note: "fixes something"

@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document per person. Only its owner reads it, writes it or deletes it.
+    // The names stay in Spanish because the apps already installed use them: "progresos" is progress, "datos" is data.
+    match /progresos/{person} {
+      allow read, delete: if request.auth != null && request.auth.uid == person;
+      allow create, update: if request.auth != null && request.auth.uid == person
+        && request.resource.data.keys().hasOnly(['datos'])
+        && request.resource.data.datos is string
+        && request.resource.data.datos.size() < 500000;
+    }
+  }
+}

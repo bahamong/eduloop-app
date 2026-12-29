@@ -1,0 +1,7 @@
+title: Maintenance
+short: Maintenance
+description: What happens after delivery, which is usually the longest stage.
+goals:
+  - Tell the types of maintenance apart
+  - Number versions with semantic versioning
+  - Change legacy code and dependencies safely

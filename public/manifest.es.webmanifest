@@ -1,0 +1,23 @@
+{
+  "name": "EduLoop: ciclo de vida del software",
+  "short_name": "EduLoop",
+  "description": "Lecciones cortas, ejercicios y repasos sobre el ciclo de vida del software.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe4f6",
+  "theme_color": "#bfe4f6",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Repaso", "url": "./#/review" },
+    { "name": "Glosario", "url": "./#/glossary" }
+  ]
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- allowBackup en false: el progreso no se copia a la nube. -->
+    <!-- allowBackup is false: the progress is not copied to the cloud. -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -36,6 +36,6 @@
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Lo agrega el complemento de notificaciones. El recordatorio no necesita una alarma exacta. -->
+    <!-- The notifications plugin adds it. The reminder does not need an exact alarm. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

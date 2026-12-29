@@ -2,11 +2,11 @@
   "expo": {
     "name": "EduLoop",
     "slug": "eduloop",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "platforms": ["ios"],
     "orientation": "default",
     "userInterfaceStyle": "automatic",
-    "icon": "./icono.png",
+    "icon": "./icon.png",
     "backgroundColor": "#bfe4f6",
     "runtimeVersion": { "policy": "sdkVersion" },
     "ios": { "supportsTablet": true, "bundleIdentifier": "io.github.bahamong.eduloop" }

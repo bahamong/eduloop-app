@@ -1,0 +1,90 @@
+# Glossary
+
+- **Acceptance criterion** [requirements-a]: A checkable condition that says when a story is complete.
+- **Adaptive maintenance** [maintenance-b]: Changes that keep the software useful when its environment changes.
+- **ADR** [design-a]: A short document that records an architecture decision, its context and its consequences.
+- **Black box** [testing-a]: A testing technique in which the cases come from what the program must do.
+- **Blue-green** [deployment-a]: Deployment with two identical environments, in which traffic is switched from one to the other.
+- **Boundary value** [testing-a]: A value at the edge of a range, where bugs tend to hide.
+- **Branch** [construction-b]: A separate line of work inside a repository.
+- **Brooks’s law** [management-b]: Adding people to a late project makes it later.
+- **Burndown** [agile-a]: A chart of the work left over time. The current Scrum guide doesn’t require it.
+- **Canary** [deployment-a]: Deployment that starts with a small group of people before it reaches everyone.
+- **Cohesion** [design-b]: How closely related the things inside a single piece are. It should be high.
+- **Commit** [construction-b]: A snapshot of the project saved in Git, with a message that explains the change.
+- **Configuration management** [process-a]: Knowing what changed, who changed it, and being able to go back.
+- **Container** [deployment-b]: A package with a program and everything it needs to run the same way anywhere.
+- **Continuous delivery** [deployment-b]: Every change is left ready to be published, and a person decides when.
+- **Continuous deployment** [deployment-b]: Every change that passes the tests is published by itself.
+- **Continuous integration** [construction-a]: Merging the work at least once a day, with automated tests.
+- **Corrective maintenance** [maintenance-b]: Changes that fix something that fails.
+- **Coupling** [design-b]: How much a piece of the software depends on the others. It should be low.
+- **Coverage** [testing-a]: Percentage of the code that is executed during the tests.
+- **Critical path** [management-a]: The longest chain of dependent tasks. It sets the minimum length.
+- **Cyclomatic complexity** [construction-a]: Number of independent paths in a function: decisions plus one.
+- **Daily Scrum** [agile-b]: A daily fifteen-minute meeting for the Developers to adjust their plan.
+- **Defect** [testing-b]: What a person’s mistake left in the code. It is also called a *bug*.
+- **Definition of Done** [agile-a]: An agreement on what an increment must meet to be considered complete.
+- **Design pattern** [design-a]: A solution with a name for a problem that keeps coming back.
+- **DORA** [deployment-a]: A research program that measures speed and stability in software delivery.
+- **DRY** [construction-b]: *Don’t repeat yourself*. Each business rule lives in a single place.
+- **Encapsulation** [design-b]: Showing what a piece does and hiding how it does it.
+- **Equivalence partitioning** [testing-a]: Grouping the values that behave the same way and testing one per group.
+- **Error budget** [deployment-a]: The amount of failure that a service level objective allows.
+- **Failure** [testing-b]: What you see when a defect runs.
+- **Fake** [testing-a]: A test double that really works, in a simple version.
+- **Feature flag** [deployment-a]: A switch that lets you release code turned off and turn it on later.
+- **Functional requirement** [requirements-b]: Something that the system must do.
+- **Gherkin** [requirements-a]: A way of writing examples with *Given*, *When* and *Then*.
+- **Increment** [process-b]: A version that works and does something more than the one before.
+- **INVEST** [requirements-a]: Six qualities of a good user story.
+- **Kanban** [agile-a]: A way of working that shows the flow and limits how much is started at the same time.
+- **KISS** [construction-b]: *Keep it simple*. Between two solutions that work, the simpler one.
+- **Legacy code** [maintenance-a]: According to Michael Feathers, code without tests.
+- **Little’s law** [agile-a]: Average cycle time equals work in progress divided by throughput.
+- **Lockfile** [maintenance-a]: A file that records the exact version of each dependency.
+- **Microservices** [design-a]: An architecture of small services that are deployed separately.
+- **Mock** [testing-a]: A test double that checks how it was called.
+- **Modular monolith** [design-a]: An application that is deployed as a whole, with clear boundaries inside.
+- **MoSCoW** [requirements-a]: A way of prioritizing with *must*, *should*, *could* and *won’t*.
+- **Non-functional requirement** [requirements-b]: A quality or a limit that the system must meet.
+- **Perfective maintenance** [maintenance-b]: Changes that improve something that already works.
+- **PERT** [management-a]: Estimating with three values: optimistic, most likely and pessimistic.
+- **Pipeline** [deployment-b]: Automatic steps that take a change from the repository to production.
+- **Preventive maintenance** [maintenance-b]: Changes that fix a defect before it causes a failure.
+- **Product Backlog** [agile-b]: An ordered list of what is needed to improve the product.
+- **Product Owner** [agile-b]: The person accountable for the team’s work adding the most value.
+- **Prototype** [models-b]: A quick version made to learn what is needed.
+- **Pull request** [construction-b]: A request for someone to review a branch before it is merged.
+- **Refactoring** [construction-a]: Improving the structure of the code without changing what it does.
+- **Regression testing** [testing-b]: Testing again what already worked, after a change.
+- **Rollback** [deployment-b]: Returning to the previous version when something goes wrong.
+- **SBOM** [maintenance-a]: A list of the components that a program contains.
+- **Scope creep** [management-b]: Growth of the scope without adjusting time or cost.
+- **Scrum Master** [agile-b]: The person who helps the team apply Scrum and remove obstacles.
+- **Semantic versioning** [maintenance-b]: Numbering versions as MAJOR.MINOR.PATCH, according to the type of change.
+- **Slack** [management-a]: How late a task can be without moving the end of the project.
+- **SLO** [deployment-a]: A service level objective, such as being available 99.9% of the month.
+- **Software life cycle** [process-b]: The whole journey of a program, from understanding the problem to retiring it.
+- **SOLID** [design-a]: Five principles of object-oriented design.
+- **Spiral** [models-a]: A model that moves in loops, driven by the biggest risk left.
+- **Sprint** [agile-b]: A fixed period of one month or less in which an increment is built.
+- **Staging** [deployment-b]: A test environment as close as possible to production.
+- **Stakeholders** [requirements-b]: The people affected by the system, whether they use it or not.
+- **Story point** [management-a]: A relative measure of the effort of a task, particular to each team.
+- **Stub** [testing-a]: A test double that returns prepared answers.
+- **TDD** [testing-a]: Writing a failing test first, then the code, and then tidying up.
+- **Technical debt** [construction-a]: Extra work left for later by choosing a quick solution.
+- **Traceability** [requirements-a]: Being able to follow a requirement through to its design, its code and its tests.
+- **UML** [design-b]: A language of diagrams with shared rules for describing software.
+- **Use case** [design-b]: A description of how someone uses the system to achieve a goal.
+- **User story** [requirements-a]: A need told by the person who has it: *as a*, *I want* and *so that*.
+- **Validate** [process-a]: Checking that the right product is being built.
+- **Velocity** [management-a]: Points that a team finishes in each iteration.
+- **Verify** [process-a]: Checking that the product is built right, according to the specification.
+- **Waterfall** [models-b]: A model in which each activity starts when the previous one ends.
+- **WBS** [management-b]: Work breakdown structure. It divides a project into parts that can be estimated.
+- **White box** [testing-a]: A testing technique in which the cases come from the code.
+- **WIP** [agile-a]: Work in progress: what is started and not finished.
+- **XP** [agile-a]: Extreme Programming. An agile method centered on technical practices.
+- **YAGNI** [construction-b]: *You aren’t gonna need it*. Not building what might be needed some day.

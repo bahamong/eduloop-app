@@ -1,0 +1,7 @@
+title: Modelos de proceso
+short: Modelos
+description: Cascada, prototipos, espiral, incremental y Proceso Unificado, y cuándo conviene cada uno.
+goals:
+  - Describir los modelos clásicos y en qué se diferencian
+  - Reconocer los límites de la cascada
+  - Elegir un modelo según los requisitos y el riesgo

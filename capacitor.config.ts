@@ -4,13 +4,13 @@ const config: CapacitorConfig = {
   appId: 'io.github.bahamong.eduloop',
   appName: 'EduLoop',
   webDir: 'dist',
-  // Sin registros en la consola del teléfono en la versión final.
+  // Nothing in the console of the phone in the final version.
   loggingBehavior: 'debug',
-  // Solo para que las pruebas automáticas puedan mirar dentro de la app.
-  android: { webContentsDebuggingEnabled: process.env.DEPURAR === '1' },
+  // Only so that the automatic tests can look inside the app.
+  android: { webContentsDebuggingEnabled: process.env.DEBUG_APP === '1' },
   plugins: {
     SystemBars: { initialViewportFitValueHint: 'cover' },
-    LocalNotifications: { smallIcon: 'aviso', iconColor: '#1f46c7' },
+    LocalNotifications: { smallIcon: 'badge', iconColor: '#1f46c7' },
   },
 };
 export default config;

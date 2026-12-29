@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Solo se comparte el archivo de progreso, que se escribe en la carpeta temporal. -->
-    <cache-path name="progreso" path="." />
+    <!-- Only the progress file is shared. It is written in the temporary folder. -->
+    <cache-path name="progress" path="." />
 </paths>

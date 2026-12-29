@@ -1,38 +1,50 @@
 <!doctype html>
-<html lang="es" data-tema="claro">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>EduLoop: el ciclo de vida del software</title>
-    <meta name="description" content="Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Gratis, funciona sin conexión y la cuenta es opcional." />
+    <title>EduLoop: the software life cycle</title>
+    <meta name="description" content="Learn the software life cycle in English or Spanish, with short lessons, exercises and reviews. Free, works offline, and the account is optional." />
     <meta name="theme-color" content="#bfe4f6" />
-    <meta property="og:title" content="EduLoop: el ciclo de vida del software, vuelta a vuelta" />
-    <meta property="og:description" content="Diez módulos con lecciones cortas, ejercicios y casos reales. Gratis, y la cuenta es opcional." />
+    <meta property="og:title" content="EduLoop: the software life cycle, lap by lap" />
+    <meta property="og:description" content="Ten modules with short lessons, exercises and real cases, in English or Spanish. Free, and the account is optional." />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_CO" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_CO" />
     <meta property="og:url" content="https://bahamong.github.io/eduloop-app/" />
-    <meta property="og:image" content="https://bahamong.github.io/eduloop-app/portada.png" />
-    <link rel="icon" href="./icono.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icono-180.png" />
+    <meta property="og:image" content="https://bahamong.github.io/eduloop-app/cover.png" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <script>
-      // Pone el tema antes de pintar, para que no haya un destello blanco.
+      // Sets the theme and the language before painting, so that nothing blinks. What is saved has Spanish names:
+      // src/core/saved.ts explains them. The build fills in the list of files.
+      var packs = {};
       try {
-        var a = (JSON.parse(window.EduLoop ? EduLoop.datos.eduloop || null : localStorage.getItem('eduloop')) || {}).ajustes || {};
-      } catch (e) {
-        a = {};
-      }
+        var saved = JSON.parse(window.EduLoop ? EduLoop.data.eduloop || null : localStorage.getItem('eduloop'));
+      } catch (e) {}
+      var a = (saved && saved.ajustes) || {};
       var r = document.documentElement;
-      if (a.tema === 'oscuro' || (a.tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)) r.dataset.tema = 'oscuro';
-      if (a.contraste) r.setAttribute('data-contraste', '');
+      if (a.tema === 'oscuro' || (a.tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)) r.dataset.theme = 'dark';
+      if (a.contraste) r.setAttribute('data-contrast', '');
       if (a.escala >= 90 && a.escala <= 150) r.style.fontSize = a.escala + '%';
+      // People who already used it before there was a choice go on in Spanish; new ones get the language of the device.
+      var m = document.querySelector('meta[name=language]');
+      var l = saved ? a.idioma || 'es' : [m ? m.content : ''].concat(navigator.languages || []).map(function (x) { return x.slice(0, 2).toLowerCase(); }).filter(function (x) { return x === 'en' || x === 'es'; })[0];
+      if (l === 'es') {
+        r.lang = l;
+        var w = document.querySelector('link[rel=manifest]');
+        if (w) w.href = './manifest.es.webmanifest';
+      } else l = 'en';
+      if (packs[l]) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: packs[l] }));
     </script>
   </head>
   <body>
     <div id="app">
-      <div class="telon"><span>EduLoop</span></div>
+      <div class="splash"><span>EduLoop</span></div>
       <noscript>
-        <p class="telon">EduLoop necesita JavaScript para corregir los ejercicios y guardar tu avance. Actívalo en los ajustes del navegador y vuelve a cargar la página.</p>
+        <p class="splash">EduLoop needs JavaScript to correct the exercises and save your progress. Turn it on in the settings of your browser and load the page again.</p>
+        <p class="splash" lang="es">EduLoop necesita JavaScript para corregir los ejercicios y guardar tu avance. Actívalo en los ajustes del navegador y vuelve a cargar la página.</p>
       </noscript>
     </div>
     <script type="module" src="./src/main.tsx"></script>

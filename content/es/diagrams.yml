@@ -1,0 +1,87 @@
+# The words inside each drawing of ../diagrams.
+layers:
+  presentation: "Presentación"
+  presentation-note: "lo que ve la persona"
+  logic: "Lógica del negocio"
+  logic-note: "las reglas"
+  access: "Acceso a datos"
+  access-note: "guardar y buscar"
+  database: "Base de datos"
+
+waterfall:
+  communication: "Comunicación"
+  planning: "Planeación"
+  modeling: "Modelado"
+  construction: "Construcción"
+  deployment: "Despliegue"
+
+cycle:
+  communication: "Comunicación"
+  planning: "Planeación"
+  modeling: "Modelado"
+  construction: "Construcción"
+  deployment: "Despliegue"
+  again: "otra vuelta"
+
+spiral:
+  risks: "Evaluar riesgos"
+  develop: "Desarrollar"
+  plan: "Planear"
+  goals: "Objetivos"
+
+kanban:
+  todo: "Por hacer"
+  doing: "En curso"
+  doing-limit: "máx. 3"
+  review: "En revisión"
+  review-limit: "máx. 2"
+  done: "Hecho"
+
+pipeline:
+  change: "Cambio"
+  build: "Compilar"
+  tests: "Pruebas"
+  staging: "Staging"
+  production: "Producción"
+
+pyramid:
+  system: "Sistema"
+  integration: "Integración"
+  unit: "Unidad"
+  slow: "lentas, pocas"
+
+branches:
+  main: "main"
+  yours: "tu rama, con sus commits"
+  review: "revisión"
+  merge: "merge"
+
+critical-path:
+  a: "2 días"
+  b: "5 días"
+  c: "2 días"
+  d: "2 días"
+
+scrum:
+  product: "Product"
+  backlog: "Backlog"
+  sprint: "Sprint"
+  sprint-note: "un mes o menos"
+  daily: "Daily Scrum"
+  daily-note: "cada día"
+  increment: "Incremento"
+  back: "Review y Retrospective: lo aprendido vuelve al inicio"
+
+triangle:
+  scope: "Alcance"
+  time: "Tiempo"
+  cost: "Costo"
+  quality: "Calidad"
+
+version:
+  major: "MAYOR"
+  major-note: "rompe algo"
+  minor: "MENOR"
+  minor-note: "agrega algo"
+  patch: "PARCHE"
+  patch-note: "corrige algo"

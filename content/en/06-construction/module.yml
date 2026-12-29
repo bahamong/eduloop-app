@@ -1,0 +1,7 @@
+title: Construction
+short: Construction
+description: Writing code that another person can read, versioning it and improving it without breaking it.
+goals:
+  - Write simple, readable code
+  - Use Git with branches and reviews
+  - Refactor safely and integrate every day
