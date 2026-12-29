@@ -4,7 +4,8 @@ import { all, answer, check, currentQuestion, finishPractice, inLanguage, index,
 import { dayOf } from '../../src/core/time.ts';
 
 /** Written by version 2.1, when the app was only in Spanish. */
-const OLD = readFileSync(`${import.meta.dirname}/../unit/saved-by-2.1.json`, 'utf8');
+/** What version 2.1 saved. Without its account, which is made up: the published build would ask the real service for it. */
+const OLD = JSON.stringify({ ...JSON.parse(readFileSync(`${import.meta.dirname}/../unit/saved-by-2.1.json`, 'utf8')), nube: null });
 const choose = (page: Page, name: 'English' | 'Español') => page.getByText(name, { exact: true }).click();
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 
