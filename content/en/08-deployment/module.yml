@@ -1,0 +1,7 @@
+title: Deployment and operations
+short: Deployment
+description: Getting the software to people without scares, and knowing how it is doing.
+goals:
+  - Describe the journey of a change to production
+  - Compare deployment strategies and know how to go back
+  - Interpret the DORA metrics and a service level objective

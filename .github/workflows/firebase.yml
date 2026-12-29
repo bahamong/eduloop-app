@@ -3,14 +3,14 @@ name: Firebase
 on:
   push:
     branches: [main]
-    paths: [nube/firestore.rules]
+    paths: [cloud/firestore.rules]
   workflow_dispatch:
     inputs:
-      orden:
-        description: Qué hacer
+      order:
+        description: What to do
         type: choice
-        options: [revisar, reglas]
-        default: revisar
+        options: [check, rules]
+        default: check
 
 permissions:
   contents: read
@@ -20,17 +20,17 @@ concurrency:
 
 jobs:
   firebase:
-    name: Administrar Firebase
+    name: Manage Firebase
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       FIREBASE_ADMIN: ${{ secrets.FIREBASE_ADMIN }}
-      ORDEN: ${{ inputs.orden || 'reglas' }}
+      ORDER: ${{ inputs.order || 'rules' }}
     steps:
-      - name: Falta la llave
+      - name: The key is missing
         if: env.FIREBASE_ADMIN == ''
-        run: echo "::notice::Falta el secreto FIREBASE_ADMIN. Las reglas de nube/firestore.rules se publican a mano desde la consola de Firebase."
+        run: echo "::notice::The FIREBASE_ADMIN secret is missing. The rules in cloud/firestore.rules are published by hand from the Firebase console."
       - uses: actions/checkout@v7
         if: env.FIREBASE_ADMIN != ''
       - uses: actions/setup-node@v7
@@ -38,4 +38,4 @@ jobs:
         with:
           node-version: 24
       - if: env.FIREBASE_ADMIN != ''
-        run: node herramientas/firebase.ts "$ORDEN"
+        run: node tools/firebase.ts "$ORDER"

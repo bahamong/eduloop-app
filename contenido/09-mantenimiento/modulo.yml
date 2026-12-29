@@ -1,7 +1,0 @@
-titulo: Mantenimiento
-corto: Mantenimiento
-descripcion: Lo que pasa después de entregar, que suele ser la etapa más larga.
-objetivos:
-  - Distinguir los tipos de mantenimiento
-  - Numerar versiones con versionado semántico
-  - Cambiar código heredado y dependencias con seguridad

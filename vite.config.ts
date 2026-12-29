@@ -2,38 +2,47 @@ import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { leerContenido, type Contenido } from './herramientas/contenido.ts';
+import { LANGUAGES, readContent, type Content } from './tools/content.ts';
 
-const RAIZ = import.meta.dirname;
+const ROOT = import.meta.dirname;
 
-/** Entrega el curso como módulos: el índice va en la primera carga y cada módulo se baja cuando se abre. */
-function contenido(): Plugin {
-  let datos: Contenido | null = null;
-  const leer = () => {
-    datos ??= leerContenido(RAIZ);
-    if (datos.errores.length) throw new Error(`Hay errores en el contenido:\n- ${datos.errores.join('\n- ')}`);
-    return datos;
+/** Hands over the course as modules: the index goes with the texts of its language, and each part is downloaded when it is opened. */
+function content(): Plugin {
+  let read: Content | null = null;
+  const all = () => {
+    read ??= readContent(ROOT);
+    if (read.errors.length) throw new Error(`There are errors in the content:\n- ${read.errors.join('\n- ')}`);
+    return read.courses;
   };
   const json = (x: unknown) => `export default JSON.parse(${JSON.stringify(JSON.stringify(x))})`;
   return {
-    name: 'contenido',
+    name: 'content',
     resolveId: (id) => (id.startsWith('virtual:') ? `\0${id}` : null),
     load(id) {
       if (!id.startsWith('\0virtual:')) return null;
-      const ruta = id.slice('\0virtual:'.length);
-      const c = leer();
-      if (ruta === 'indice') return json(c.indice);
-      if (ruta === 'glosario') return json(c.glosario);
-      if (ruta === 'modulos')
-        return `export default { ${c.indice.map((m) => `${JSON.stringify(m.id)}: () => import('virtual:modulo/${m.id}')`).join(', ')} }`;
-      const m = c.modulos.find((x) => `modulo/${x.id}` === ruta);
-      return m ? json(m) : null;
+      const path = id.slice('\0virtual:'.length);
+      const courses = all();
+      if (path === 'course') {
+        const loaders = LANGUAGES.map((l) => {
+          const parts = [...courses[l].index.map((m) => m.id), 'glossary'];
+          return `${l}: { ${parts.map((p) => `${JSON.stringify(p)}: () => import('virtual:part/${l}-${p}')`).join(', ')} }`;
+        });
+        return `export default { ${loaders.join(', ')} }`;
+      }
+      for (const l of LANGUAGES) {
+        const { index, modules, glossary } = courses[l];
+        if (path === `index/${l}`) return json(index);
+        if (path === `part/${l}-glossary`) return json(glossary);
+        const m = modules.find((x) => path === `part/${l}-${x.id}`);
+        if (m) return json(m);
+      }
+      return null;
     },
     configureServer(s) {
-      s.watcher.add(`${RAIZ}/contenido`);
+      s.watcher.add(`${ROOT}/content`);
       s.watcher.on('change', (f) => {
-        if (!f.includes('/contenido/')) return;
-        datos = null;
+        if (!f.includes('/content/')) return;
+        read = null;
         s.moduleGraph.invalidateAll();
         s.ws.send({ type: 'full-reload' });
       });
@@ -42,74 +51,88 @@ function contenido(): Plugin {
 }
 
 /**
- * El proyecto de Firebase de las cuentas. Se lee de NUBE, que puede ser el bloque `firebaseConfig` tal como lo copia
- * la consola de Firebase. Estos datos son públicos por diseño: quién puede leer qué lo deciden las reglas.
+ * The Firebase project for the accounts. It is read from NUBE ("cloud"), which can be the `firebaseConfig` block just
+ * as the Firebase console gives it. This data is public by design: the rules decide who can read what.
  */
-function nube(): { apiKey: string; projectId: string } | null {
-  const t = process.env.NUBE?.trim();
-  if (!t) return null;
-  const leer = (k: string) => new RegExp(`${k}["']?\\s*:\\s*["']([\\w-]+)["']`).exec(t)?.[1];
-  const [apiKey, projectId] = [leer('apiKey'), leer('projectId')];
-  if (!apiKey || !projectId) throw new Error('NUBE no tiene apiKey y projectId. Copia el bloque firebaseConfig completo de la consola de Firebase.');
+function cloud(): { apiKey: string; projectId: string } | null {
+  const text = process.env.NUBE?.trim();
+  if (!text) return null;
+  const read = (k: string) => new RegExp(`${k}["']?\\s*:\\s*["']([\\w-]+)["']`).exec(text)?.[1];
+  const [apiKey, projectId] = [read('apiKey'), read('projectId')];
+  if (!apiKey || !projectId) throw new Error('NUBE has no apiKey and projectId. Copy the whole firebaseConfig block from the Firebase console.');
   return { apiKey, projectId };
 }
-const NUBE = nube();
-const SERVICIOS = ['identitytoolkit', 'securetoken', 'firestore'].map((s) => `https://${s}.googleapis.com`);
+const CLOUD = cloud();
+const SERVICES = ['identitytoolkit', 'securetoken', 'firestore'].map((s) => `https://${s}.googleapis.com`);
 
-/** Política de contenido: el navegador impide que la página cargue o envíe algo a otro sitio, salvo a la cuenta. */
-function permisos(html: string): string {
-  const guiones = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`);
-  const reglas = [
+/** Content policy: the browser stops the page from loading or sending anything to another site, except to the account. */
+function policy(html: string): string {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`);
+  const rules = [
     "default-src 'none'",
-    `script-src 'self' ${guiones.join(' ')}`,
+    `script-src 'self' ${scripts.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    ["connect-src 'self'", ...(NUBE ? SERVICIOS : [])].join(' '),
+    ["connect-src 'self'", ...(CLOUD ? SERVICES : [])].join(' '),
     "manifest-src 'self'",
     "worker-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
   ];
-  return `<meta http-equiv="Content-Security-Policy" content="${reglas.join('; ')}" />`;
+  return `<meta http-equiv="Content-Security-Policy" content="${rules.join('; ')}" />`;
 }
 
-/** Mete el CSS en el HTML (evita una espera más en redes lentas) y arma la lista de archivos sin conexión. */
-function primeraCarga(): Plugin {
+/** Puts the CSS inside the HTML (one wait less on slow networks) and makes the list of files for offline use. */
+function firstLoad(): Plugin {
   return {
-    name: 'primera-carga',
+    name: 'first-load',
     apply: 'build',
     enforce: 'post',
-    // Después de Vite, que en su propio paso anota qué archivos precarga cada trozo.
+    // After Vite, which in its own step notes which files each chunk preloads.
     generateBundle: {
       order: 'post',
-      handler(_, paquete) {
-        const html = paquete['index.html'];
+      handler(_, bundle) {
+        const html = bundle['index.html'];
         if (html?.type !== 'asset') return;
-        let texto = String(html.source);
-        for (const [nombre, a] of Object.entries(paquete)) {
-          if (a.type !== 'asset' || !nombre.endsWith('.css') || !texto.includes(nombre)) continue;
-          // Dentro del HTML las rutas son relativas a la raíz, no a la carpeta del CSS.
-          const css = String(a.source).replace(/url\((['"]?)(?:\.\/)?([\w.-]+\.woff2)\1\)/g, 'url(./recursos/$2)');
-          texto = texto.replace(new RegExp(`\\s*<link rel="stylesheet"[^>]*${nombre.replace(/[.]/g, '\\.')}">`), () => `\n<style>${css}</style>`);
-          delete paquete[nombre];
-          // Los trozos que lo precargaban ya lo tienen en la página: apuntan al programa, que también está cargado.
-          const estilos = nombre.split('/').pop()!;
-          const programa = Object.values(paquete).find((p) => p.type === 'chunk' && p.isEntry)!.fileName.split('/').pop()!;
-          for (const p of Object.values(paquete)) if (p.type === 'chunk') p.code = p.code.replaceAll(estilos, programa);
+        let text = String(html.source);
+        for (const [name, a] of Object.entries(bundle)) {
+          if (a.type !== 'asset' || !name.endsWith('.css') || !text.includes(name)) continue;
+          // Inside the HTML the paths are relative to the root, not to the folder of the CSS.
+          const css = String(a.source).replace(/url\((['"]?)(?:\.\/)?([\w.-]+\.woff2)\1\)/g, 'url(./assets/$2)');
+          text = text.replace(new RegExp(`\\s*<link rel="stylesheet"[^>]*${name.replace(/[.]/g, '\\.')}">`), () => `\n<style>${css}</style>`);
+          delete bundle[name];
+          // The chunks that preloaded it already have it in the page: they point to the program, which is loaded too.
+          const styles = name.split('/').pop()!;
+          const program = Object.values(bundle).find((p) => p.type === 'chunk' && p.isEntry)!.fileName.split('/').pop()!;
+          for (const p of Object.values(bundle)) if (p.type === 'chunk') p.code = p.code.replaceAll(styles, program);
         }
-        if (!process.env.APP) texto = texto.replace('<meta charset="utf-8" />', (m) => `${m}\n    ${permisos(texto)}`);
-        html.source = texto;
-        // Lo que solo usan las apps del teléfono no se guarda en el navegador.
-        const deApps = new Set(Object.values(paquete).flatMap((p) => (p.type === 'chunk' && p.moduleIds.some((id) => id.includes('/@capacitor')) ? [p.fileName] : [])));
-        const archivos = ['./', ...Object.keys(paquete).filter((n) => n !== 'index.html' && !n.endsWith('.map') && !n.includes('opendyslexic') && !deApps.has(n)), 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
-        const version = createHash('sha256').update(texto).update(archivos.join()).digest('hex').slice(0, 12);
-        const sw = readFileSync(`${RAIZ}/src/sw.js`, 'utf8').replace('__VERSION__', version).replace('__ARCHIVOS__', JSON.stringify(archivos));
+        // So that the texts of the chosen language start downloading along with the program, and not after it.
+        const packs = LANGUAGES.map((l) => {
+          const pack = Object.values(bundle).find((p) => p.type === 'chunk' && p.facadeModuleId === `${ROOT}/src/i18n/${l}.tsx`);
+          return pack ? [l, `./${pack.fileName}`] : this.error(`The texts for "${l}" are not in a file of their own`);
+        });
+        if (!text.includes('var packs = {};')) this.error('index.html has no place for the list of languages');
+        text = text.replace('var packs = {};', `var packs = ${JSON.stringify(Object.fromEntries(packs as [string, string][]))};`);
+        if (!process.env.APP) text = text.replace('<meta charset="utf-8" />', (m) => `${m}\n    ${policy(text)}`);
+        html.source = text;
+        // What only the phone apps use is not stored in the browser.
+        const fromApps = new Set(Object.values(bundle).flatMap((p) => (p.type === 'chunk' && p.moduleIds.some((id) => id.includes('/@capacitor')) ? [p.fileName] : [])));
+        const files = [
+          './',
+          ...Object.keys(bundle).filter((n) => n !== 'index.html' && !n.endsWith('.map') && !n.includes('opendyslexic') && !fromApps.has(n)),
+          'manifest.webmanifest',
+          'manifest.es.webmanifest',
+          'icon.svg',
+          'icon-192.png',
+        ];
+        const version = createHash('sha256').update(text).update(files.join()).digest('hex').slice(0, 12);
+        const sw = readFileSync(`${ROOT}/src/sw.js`, 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
         this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
-        for (const p of Object.values(paquete)) {
+        for (const p of Object.values(bundle)) {
           if (p.type !== 'chunk') continue;
           for (const [, n] of p.code.matchAll(/["'`]\.\/([\w.-]+\.(?:js|css|woff2))["'`]/g)) {
-            if (n !== 'sw.js' && !paquete[`recursos/${n}`]) this.error(`${p.fileName} usa ${n}, que no quedó en el sitio`);
+            if (n !== 'sw.js' && !bundle[`assets/${n}`]) this.error(`${p.fileName} uses ${n}, which is not in the site`);
           }
         }
       },
@@ -117,41 +140,41 @@ function primeraCarga(): Plugin {
   };
 }
 
-/** Para la app de iPhone: todo en una sola página, porque Expo Go la recibe como texto y no como carpeta. */
-function unSoloArchivo(): Plugin {
+/** For the iPhone app: everything in a single page, because Expo Go receives it as text and not as a folder. */
+function singleFile(): Plugin {
   return {
-    name: 'un-solo-archivo',
+    name: 'single-file',
     apply: 'build',
     enforce: 'post',
     generateBundle: {
       order: 'post',
-      handler(_, paquete) {
-        const html = paquete['index.html'];
-        const trozos = Object.values(paquete).filter((p) => p.type === 'chunk');
-        if (html?.type !== 'asset' || trozos.length !== 1) return this.error(`Debía quedar un solo programa y quedaron ${trozos.length}`);
-        const { fileName, code } = trozos[0]!;
-        const css = Object.values(paquete).find((p) => p.type === 'asset' && p.fileName.endsWith('.css'));
-        if (css?.type !== 'asset') return this.error('Falta la hoja de estilos');
+      handler(_, bundle) {
+        const html = bundle['index.html'];
+        const chunks = Object.values(bundle).filter((p) => p.type === 'chunk');
+        if (html?.type !== 'asset' || chunks.length !== 1) return this.error(`There should be a single program and there are ${chunks.length}`);
+        const { fileName, code } = chunks[0]!;
+        const css = Object.values(bundle).find((p) => p.type === 'asset' && p.fileName.endsWith('.css'));
+        if (css?.type !== 'asset') return this.error('The style sheet is missing');
         html.source = String(html.source)
           .replace(/\s*<link rel="(?:icon|manifest|apple-touch-icon|stylesheet)"[^>]*>/g, '')
           .replace(/\s*<meta property="og:[^>]*>/g, '')
           .replace(/\s*<script type="module"[^>]*><\/script>/, () => `\n    <style>${String(css.source)}</style>\n    <script type="module">${code.replaceAll('</script', '<\\/script')}</script>`);
-        delete paquete[fileName];
-        delete paquete[css.fileName];
+        delete bundle[fileName];
+        delete bundle[css.fileName];
       },
     },
   };
 }
 
 const EXPO = process.env.APP === 'expo';
-const paquete = JSON.parse(readFileSync(`${RAIZ}/package.json`, 'utf8')) as { version: string };
+const { version } = JSON.parse(readFileSync(`${ROOT}/package.json`, 'utf8')) as { version: string };
 
 export default defineConfig({
   base: './',
-  define: { __APP__: JSON.stringify(process.env.APP ?? ''), __APP_VERSION__: JSON.stringify(paquete.version), __NUBE__: JSON.stringify(NUBE) },
-  plugins: [contenido(), EXPO ? unSoloArchivo() : primeraCarga()],
+  define: { __APP__: JSON.stringify(process.env.APP ?? ''), __APP_VERSION__: JSON.stringify(version), __CLOUD__: JSON.stringify(CLOUD) },
+  plugins: [content(), EXPO ? singleFile() : firstLoad()],
   build: EXPO
-    ? { outDir: 'salida/iphone', emptyOutDir: true, copyPublicDir: false, assetsInlineLimit: () => true, target: 'es2022', modulePreload: { polyfill: false }, rolldownOptions: { output: { codeSplitting: false } } }
-    : { assetsDir: 'recursos', assetsInlineLimit: 0, target: 'es2022', modulePreload: { polyfill: false } },
-  test: { include: ['pruebas/unidad/**/*.test.ts'] },
+    ? { outDir: 'output/iphone', emptyOutDir: true, copyPublicDir: false, assetsInlineLimit: () => true, target: 'es2022', modulePreload: { polyfill: false }, rolldownOptions: { output: { codeSplitting: false } } }
+    : { assetsDir: 'assets', assetsInlineLimit: 0, target: 'es2022', modulePreload: { polyfill: false } },
+  test: { include: ['tests/unit/**/*.test.ts'] },
 });

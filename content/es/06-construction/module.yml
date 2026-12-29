@@ -1,0 +1,7 @@
+title: Construcción
+short: Construcción
+description: Escribir código que otra persona pueda leer, versionarlo y mejorarlo sin romperlo.
+goals:
+  - Escribir código legible y simple
+  - Usar Git con ramas y revisiones
+  - Refactorizar con seguridad e integrar a diario

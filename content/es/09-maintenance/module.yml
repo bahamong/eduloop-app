@@ -1,0 +1,7 @@
+title: Mantenimiento
+short: Mantenimiento
+description: Lo que pasa después de entregar, que suele ser la etapa más larga.
+goals:
+  - Distinguir los tipos de mantenimiento
+  - Numerar versiones con versionado semántico
+  - Cambiar código heredado y dependencias con seguridad

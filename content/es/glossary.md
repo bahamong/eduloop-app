@@ -1,0 +1,90 @@
+# Glosario
+
+- **Acoplamiento** [design-b]: Cuánto depende una pieza del software de las otras. Conviene que sea bajo.
+- **ADR** [design-a]: Documento corto que registra una decisión de arquitectura, su contexto y sus consecuencias.
+- **Azul y verde** [deployment-a]: Despliegue con dos ambientes iguales en el que se cambia el tráfico de uno al otro.
+- **Bandera de función** [deployment-a]: Interruptor que permite publicar código apagado y activarlo después.
+- **Burndown** [agile-a]: Gráfica del trabajo que falta en el tiempo. La guía actual de Scrum no la exige.
+- **Caja blanca** [testing-a]: Técnica de prueba en la que los casos salen del código.
+- **Caja negra** [testing-a]: Técnica de prueba en la que los casos salen de lo que el programa debe hacer.
+- **Canario** [deployment-a]: Despliegue que empieza por un grupo pequeño de personas antes de llegar a todas.
+- **Cascada** [models-b]: Modelo en el que cada actividad empieza cuando termina la anterior.
+- **Caso de uso** [design-b]: Descripción de cómo alguien usa el sistema para lograr un objetivo.
+- **Ciclo de vida del software** [process-b]: Todo el recorrido de un programa, desde entender el problema hasta retirarlo.
+- **Cobertura** [testing-a]: Porcentaje del código que se ejecuta durante las pruebas.
+- **Código heredado** [maintenance-a]: Según Michael Feathers, código sin pruebas.
+- **Cohesión** [design-b]: Qué tan relacionado está lo que hay dentro de una misma pieza. Conviene que sea alta.
+- **Commit** [construction-b]: Foto del proyecto guardada en Git con un mensaje que explica el cambio.
+- **Complejidad ciclomática** [construction-a]: Número de caminos independientes de una función: decisiones más uno.
+- **Contenedor** [deployment-b]: Paquete con un programa y todo lo que necesita para correr igual en cualquier parte.
+- **Criterio de aceptación** [requirements-a]: Condición comprobable que dice cuándo una historia está completa.
+- **Daily Scrum** [agile-b]: Reunión diaria de quince minutos para que los Developers ajusten su plan.
+- **Defecto** [testing-b]: Lo que la equivocación de una persona dejó en el código. También se le dice *bug*.
+- **Definición de Terminado** [agile-a]: Acuerdo sobre lo que debe cumplir un incremento para considerarse completo.
+- **Despliegue continuo** [deployment-b]: Cada cambio que pasa las pruebas se publica solo.
+- **Deuda técnica** [construction-a]: Trabajo extra que se deja para después al elegir una solución rápida.
+- **DORA** [deployment-a]: Programa de investigación que mide la rapidez y la estabilidad al entregar software.
+- **DRY** [construction-b]: *Don't repeat yourself*. Cada regla del negocio vive en un solo lugar.
+- **EDT** [management-b]: Estructura de desglose del trabajo. Divide un proyecto en partes que se pueden estimar.
+- **Encapsulamiento** [design-b]: Mostrar qué hace una pieza y esconder cómo lo hace.
+- **Entrega continua** [deployment-b]: Cada cambio queda listo para publicarse y una persona decide cuándo.
+- **Espiral** [models-a]: Modelo que avanza en vueltas, guiado por el mayor riesgo que quede.
+- **Fallo** [testing-b]: Lo que se ve cuando un defecto se ejecuta.
+- **Fake** [testing-a]: Doble de prueba que funciona de verdad, en una versión sencilla.
+- **Gherkin** [requirements-a]: Forma de escribir ejemplos con *Dado*, *Cuando* y *Entonces*.
+- **Gestión de la configuración** [process-a]: Saber qué cambió, quién lo cambió y poder volver atrás.
+- **Historia de usuario** [requirements-a]: Necesidad contada desde quien la tiene: *como*, *quiero* y *para*.
+- **Holgura** [management-a]: Tiempo que puede atrasarse una tarea sin mover el final del proyecto.
+- **Incremento** [process-b]: Versión que funciona y hace algo más que la anterior.
+- **Integración continua** [construction-a]: Unir el trabajo al menos una vez al día, con pruebas automáticas.
+- **Interesados** [requirements-b]: Personas afectadas por el sistema, lo usen o no. En inglés, *stakeholders*.
+- **INVEST** [requirements-a]: Seis cualidades de una buena historia de usuario.
+- **Kanban** [agile-a]: Forma de trabajar que muestra el flujo y limita cuánto hay empezado a la vez.
+- **KISS** [construction-b]: *Keep it simple*. Entre dos soluciones que sirven, la más simple.
+- **Ley de Brooks** [management-b]: Agregar personas a un proyecto atrasado lo atrasa más.
+- **Ley de Little** [agile-a]: Tiempo de ciclo promedio igual a trabajo en curso entre rendimiento.
+- **Lockfile** [maintenance-a]: Archivo que registra la versión exacta de cada dependencia.
+- **Mantenimiento adaptativo** [maintenance-b]: Cambios para que el software siga sirviendo cuando cambia su entorno.
+- **Mantenimiento correctivo** [maintenance-b]: Cambios para arreglar algo que falla.
+- **Mantenimiento perfectivo** [maintenance-b]: Cambios para mejorar algo que ya funciona.
+- **Mantenimiento preventivo** [maintenance-b]: Cambios para corregir un defecto antes de que cause un fallo.
+- **Microservicios** [design-a]: Arquitectura de servicios pequeños que se despliegan por separado.
+- **Mock** [testing-a]: Doble de prueba que comprueba cómo lo llamaron.
+- **Monolito modular** [design-a]: Aplicación que se despliega completa, con límites claros por dentro.
+- **MoSCoW** [requirements-a]: Forma de priorizar en *must*, *should*, *could* y *won't*.
+- **Partición de equivalencia** [testing-a]: Agrupar valores que se comportan igual y probar uno por grupo.
+- **Patrón de diseño** [design-a]: Solución con nombre para un problema que se repite.
+- **PERT** [management-a]: Estimación con tres valores: optimista, más probable y pesimista.
+- **Pipeline** [deployment-b]: Pasos automáticos que llevan un cambio desde el repositorio hasta producción.
+- **Presupuesto de error** [deployment-a]: Cantidad de fallos que permite un objetivo de servicio.
+- **Product Backlog** [agile-b]: Lista ordenada de lo que hace falta para mejorar el producto.
+- **Product Owner** [agile-b]: Persona responsable de que el trabajo del equipo aporte el mayor valor.
+- **Prototipo** [models-b]: Versión rápida que se hace para aprender qué se necesita.
+- **Prueba de regresión** [testing-b]: Volver a probar lo que ya funcionaba después de un cambio.
+- **Pull request** [construction-b]: Petición para que alguien revise una rama antes de unirla.
+- **Punto de historia** [management-a]: Medida relativa del esfuerzo de una tarea, propia de cada equipo.
+- **Rama** [construction-b]: Línea de trabajo separada dentro de un repositorio.
+- **Refactorizar** [construction-a]: Mejorar la estructura del código sin cambiar lo que hace.
+- **Requisito funcional** [requirements-b]: Algo que el sistema debe hacer.
+- **Requisito no funcional** [requirements-b]: Cualidad o límite que el sistema debe cumplir.
+- **Rollback** [deployment-b]: Regresar a la versión anterior cuando algo sale mal.
+- **Ruta crítica** [management-a]: Cadena de tareas dependientes más larga. Marca la duración mínima.
+- **SBOM** [maintenance-a]: Lista de los componentes que tiene un programa.
+- **Scope creep** [management-b]: Crecimiento del alcance sin ajustar tiempo ni costo.
+- **Scrum Master** [agile-b]: Persona que ayuda al equipo a aplicar Scrum y a quitar obstáculos.
+- **SLO** [deployment-a]: Objetivo de servicio, como estar disponible el 99,9 % del mes.
+- **SOLID** [design-a]: Cinco principios de diseño orientado a objetos.
+- **Sprint** [agile-b]: Periodo fijo de un mes o menos en el que se construye un incremento.
+- **Staging** [deployment-b]: Ambiente de pruebas lo más parecido posible a producción.
+- **Stub** [testing-a]: Doble de prueba que devuelve respuestas preparadas.
+- **TDD** [testing-a]: Escribir primero una prueba que falla, luego el código y después ordenar.
+- **Trazabilidad** [requirements-a]: Poder seguir un requisito hasta su diseño, su código y sus pruebas.
+- **UML** [design-b]: Lenguaje de diagramas con reglas comunes para describir software.
+- **Validar** [process-a]: Comprobar que se construye el producto correcto.
+- **Valor límite** [testing-a]: Valor en el borde de un rango, donde suelen esconderse los errores.
+- **Velocidad** [management-a]: Puntos que termina un equipo en cada iteración.
+- **Verificar** [process-a]: Comprobar que el producto está bien construido según lo especificado.
+- **Versionado semántico** [maintenance-b]: Numerar versiones como MAYOR.MENOR.PARCHE según el tipo de cambio.
+- **WIP** [agile-a]: Trabajo en curso: lo que está empezado y sin terminar.
+- **XP** [agile-a]: Programación extrema. Método ágil centrado en prácticas técnicas.
+- **YAGNI** [construction-b]: *You aren't gonna need it*. No construir lo que quizá haga falta algún día.

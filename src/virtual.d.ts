@@ -1,20 +1,21 @@
-declare module 'virtual:indice' {
-  const indice: import('./nucleo/tipos.ts').ModuloIndice[];
-  export default indice;
+declare module 'virtual:index/en' {
+  const modules: import('./core/types.ts').ModuleIndex[];
+  export default modules;
 }
-declare module 'virtual:glosario' {
-  const glosario: import('./nucleo/tipos.ts').Termino[];
-  export default glosario;
+declare module 'virtual:index/es' {
+  const modules: import('./core/types.ts').ModuleIndex[];
+  export default modules;
 }
-declare module 'virtual:modulos' {
-  const cargar: Record<string, () => Promise<{ default: import('./nucleo/tipos.ts').ModuloCompleto }>>;
-  export default cargar;
+/** How to download each part of the course: every module by its id, and `glossary`. */
+declare module 'virtual:course' {
+  const parts: Record<import('./core/types.ts').Language, Record<string, () => Promise<{ default: unknown }>>>;
+  export default parts;
 }
 declare const __APP_VERSION__: string;
-/** Para qué se compila: '' la web, '1' el APK, 'expo' la app de iPhone. */
+/** What it is built for: '' the web, '1' the APK, 'expo' the iPhone app. */
 declare const __APP__: '' | '1' | 'expo';
-/** Proyecto de Firebase para las cuentas, o null si esta copia de EduLoop no las tiene. */
-declare const __NUBE__: { apiKey: string; projectId: string } | null;
+/** The Firebase project for the accounts, or null if this copy of EduLoop has none. */
+declare const __CLOUD__: { apiKey: string; projectId: string } | null;
 declare module '*.css';
 declare module '*.woff2' {
   const url: string;

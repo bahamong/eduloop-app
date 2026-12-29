@@ -1,162 +1,164 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { olvidarProblema, usarEstado, ver, verProblema } from './estado/almacen.ts';
-import { indice } from './estado/curso.ts';
-import { usarRuta, type Vista } from './estado/rutas.ts';
-import { racha } from './nucleo/progreso.ts';
-import { diaDe } from './nucleo/tiempo.ts';
-import { vidasAlDia } from './nucleo/vidas.ts';
-import { seguirSistema, vestir } from './plataforma/apariencia.ts';
-import { alHaberVersion } from './plataforma/sinConexion.ts';
-import { Espera, Icono, plural, Vuelta, type NombreIcono } from './componentes/basicos.tsx';
-import { Inicio } from './vistas/Inicio.tsx';
-import { Modulo } from './vistas/Modulo.tsx';
-import { Leer } from './vistas/Leer.tsx';
-import { NoEsta } from './vistas/NoEsta.tsx';
+import { currentProblem, forgetProblem, state, useStore } from './state/store.ts';
+import { changeLanguage, course } from './state/course.ts';
+import { useRoute, type View } from './state/router.ts';
+import { formatNumber, language, t } from './i18n/language.ts';
+import { streak } from './core/progress.ts';
+import { dayOf } from './core/time.ts';
+import { livesNow } from './core/lives.ts';
+import { dress, followSystem } from './platform/appearance.ts';
+import { onNewVersion } from './platform/offline.ts';
+import { Icon, Lap, Wait, type IconName } from './components/basics.tsx';
+import { Home } from './views/Home.tsx';
+import { Module } from './views/Module.tsx';
+import { Read } from './views/Read.tsx';
+import { NotFound } from './views/NotFound.tsx';
 
-type Pantalla = ComponentType<{ id: string }>;
-const enseguida: Partial<Record<Vista, Pantalla>> = { inicio: Inicio, m: Modulo, leer: Leer, nada: NoEsta };
-// Lo demás se baja cuando se abre.
-const despues: Partial<Record<Vista, () => Promise<Pantalla>>> = {
-  practicar: () => import('./vistas/Practica.tsx').then((m) => m.Practicar),
-  repaso: () => import('./vistas/Practica.tsx').then((m) => m.Repaso),
-  examen: () => import('./vistas/Examen.tsx').then((m) => m.Examen),
-  glosario: () => import('./vistas/Glosario.tsx').then((m) => m.Glosario),
-  progreso: () => import('./vistas/Progreso.tsx').then((m) => m.Progreso),
-  ajustes: () => import('./vistas/Ajustes.tsx').then((m) => m.Ajustes),
-  cuenta: () => import('./vistas/Cuenta.tsx').then((m) => m.Cuenta),
-  iphone: () => import('./vistas/Iphone.tsx').then((m) => m.Iphone),
-  acerca: () => import('./vistas/Acerca.tsx').then((m) => m.Acerca),
+type Screen = ComponentType<{ id: string }>;
+const atOnce: Partial<Record<View, Screen>> = { home: Home, m: Module, read: Read, nothing: NotFound };
+// The rest is downloaded when it is opened.
+const later: Partial<Record<View, () => Promise<Screen>>> = {
+  practice: () => import('./views/Practice.tsx').then((m) => m.Practice),
+  review: () => import('./views/Practice.tsx').then((m) => m.Review),
+  exam: () => import('./views/Exam.tsx').then((m) => m.Exam),
+  glossary: () => import('./views/Glossary.tsx').then((m) => m.Glossary),
+  progress: () => import('./views/Progress.tsx').then((m) => m.Progress),
+  settings: () => import('./views/Settings.tsx').then((m) => m.Settings),
+  account: () => import('./views/Account.tsx').then((m) => m.Account),
+  iphone: () => import('./views/Iphone.tsx').then((m) => m.Iphone),
+  about: () => import('./views/About.tsx').then((m) => m.About),
 };
 
-function Contenido({ vista, id }: { vista: Vista; id: string }) {
-  const [, tocar] = useState(0);
-  const [fallo, ponerFallo] = useState(false);
-  const V = enseguida[vista];
+function Content({ view, id }: { view: View; id: string }) {
+  const [, repaint] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const V = atOnce[view];
   useEffect(() => {
     if (V) return;
-    let vivo = true;
-    ponerFallo(false);
-    despues[vista]!().then(
+    let alive = true;
+    setFailed(false);
+    later[view]!().then(
       (c) => {
-        enseguida[vista] = c;
-        if (vivo) tocar((n) => n + 1);
+        atOnce[view] = c;
+        if (alive) repaint((n) => n + 1);
       },
-      () => vivo && ponerFallo(true),
+      () => alive && setFailed(true),
     );
-    return () => void (vivo = false);
-  }, [vista]);
-  if (V) return <V key={`${vista}/${id}`} id={id} />;
-  return <Espera key={vista} carga={{ estado: fallo ? 'error' : 'cargando' }} que="esta pantalla" />;
+    return () => void (alive = false);
+  }, [view]);
+  if (V) return <V key={`${view}/${id}`} id={id} />;
+  return <Wait key={view} loading={failed ? 'failed' : 'loading'} what={t.loading.screen} />;
 }
 
-const MENU: { vista: Vista; href: string; texto: string; icono: NombreIcono }[] = [
-  { vista: 'inicio', href: '#/', texto: 'Pista', icono: 'pista' },
-  { vista: 'repaso', href: '#/repaso', texto: 'Repaso', icono: 'repaso' },
-  { vista: 'glosario', href: '#/glosario', texto: 'Glosario', icono: 'glosario' },
-  { vista: 'progreso', href: '#/progreso', texto: 'Progreso', icono: 'progreso' },
-  { vista: 'ajustes', href: '#/ajustes', texto: 'Ajustes', icono: 'ajustes' },
+const MENU: { view: keyof typeof t.app.menu; href: string; icon: IconName }[] = [
+  { view: 'home', href: '#/', icon: 'track' },
+  { view: 'review', href: '#/review', icon: 'review' },
+  { view: 'glossary', href: '#/glossary', icon: 'glossary' },
+  { view: 'progress', href: '#/progress', icon: 'progress' },
+  { view: 'settings', href: '#/settings', icon: 'settings' },
 ];
 
-function Problema() {
-  const p = verProblema();
+function Problem() {
+  const p = currentProblem();
   if (!p) return null;
-  const texto = {
-    'sin-guardar': 'Este navegador no deja guardar tu avance: se perderá al cerrar. Sal del modo privado o libera espacio en el equipo.',
-    recuperado: 'Los datos guardados estaban dañados. Recuperamos la última copia buena.',
-    danado: 'Los datos guardados estaban dañados y no había una copia. Si tienes un archivo de progreso, ábrelo en Ajustes.',
-  }[p];
   return (
-    <div class="tira" role="alert">
-      <p>{texto}</p>
-      {p !== 'sin-guardar' && (
-        <button class="enlace" onClick={olvidarProblema}>
-          Entendido
+    <div class="strip" role="alert">
+      <p>{t.app.problem[p]}</p>
+      {p !== 'unsaved' && (
+        <button class="link" onClick={forgetProblem}>
+          {t.app.understood}
         </button>
       )}
     </div>
   );
 }
 
-function CuentaCortada() {
+function AccountCut() {
   return (
-    <div class="tira" role="status">
-      <p>Tu cuenta se desconectó en este equipo. Tu avance sigue aquí, pero no se está sincronizando.</p>
-      <a href="#/cuenta">Entrar de nuevo</a>
+    <div class="strip" role="status">
+      <p>{t.app.disconnected}</p>
+      <a href="#/account">{t.app.signInAgain}</a>
     </div>
   );
 }
 
-function VersionNueva() {
-  const [usar, poner] = useState<(() => void) | null>(null);
-  useEffect(() => alHaberVersion((f) => poner(() => f)), []);
-  return usar ? (
-    <div class="tira" role="status">
-      <p>Hay una versión nueva de EduLoop.</p>
-      <button class="enlace" onClick={usar}>
-        Actualizar
+function NewVersion() {
+  const [use, setUse] = useState<(() => void) | null>(null);
+  useEffect(() => onNewVersion((f) => setUse(() => f)), []);
+  return use ? (
+    <div class="strip" role="status">
+      <p>{t.app.newVersion}</p>
+      <button class="link" onClick={use}>
+        {t.app.update}
       </button>
     </div>
   ) : null;
 }
 
 export function App() {
-  const e = usarEstado();
-  const { vista, id } = usarRuta();
-  const [enRonda, ponerEnRonda] = useState(false);
-  useEffect(() => vestir(e.ajustes), [e.ajustes]);
-  useEffect(() => seguirSistema(() => vestir(ver().ajustes)), []);
-  // Durante una práctica o un examen se quita la navegación para no perder el foco (ni la respuesta).
-  const foco = (vista === 'practicar' || vista === 'examen' || vista === 'repaso') && e.sesion !== null && (vista === 'repaso' ? e.sesion.tipo === 'repaso' : e.sesion.id === id);
-  useEffect(() => ponerEnRonda(foco), [foco]);
-  const dias = racha(e, diaDe(Date.now()));
-  const vidas = vidasAlDia(e.vidas, Date.now()).n;
-  const activa = vista === 'm' || vista === 'leer' ? 'inicio' : vista === 'acerca' || vista === 'cuenta' || vista === 'iphone' ? 'ajustes' : vista;
+  const s = useStore();
+  const { view, id } = useRoute();
+  const [inSession, setInSession] = useState(false);
+  const [, repaint] = useState(0);
+  useEffect(() => dress(s.settings), [s.settings]);
+  useEffect(() => followSystem(() => dress(state().settings)), []);
+  // It also changes from another tab, or when the copy on the phone arrives.
+  useEffect(() => {
+    if (s.settings.language !== language) void changeLanguage(s.settings.language).then(() => repaint((n) => n + 1), console.error);
+  }, [s.settings.language]);
+  // During a practice or an exam the navigation goes away, so that nobody loses the focus (or the answer).
+  const focused = (view === 'practice' || view === 'exam' || view === 'review') && s.session !== null && (view === 'review' ? s.session.type === 'review' : s.session.id === id);
+  useEffect(() => setInSession(focused), [focused]);
+  const days = streak(s, dayOf(Date.now()));
+  const lives = livesNow(s.lives, Date.now()).n;
+  const active = view === 'm' || view === 'read' ? 'home' : view === 'about' || view === 'account' || view === 'iphone' ? 'settings' : view;
+  const single = view === 'home' && course.length === 1;
   return (
     <>
-      <a class="saltar" href="#contenido" onClick={(ev) => { ev.preventDefault(); document.getElementById('contenido')!.focus(); }}>
-        Ir al contenido
+      <a class="skip" href="#content" onClick={(ev) => { ev.preventDefault(); document.getElementById('content')!.focus(); }}>
+        {t.app.skip}
       </a>
-      {!foco && (
-        <header class="cabeza">
-          <a class="marca" href="#/" aria-label="EduLoop, ir a la pista">
-            <Vuelta pct={72} ancho={38} />
+      {!focused && (
+        <header class="header">
+          <a class="brand" href="#/" aria-label={t.app.brand}>
+            <Lap pct={72} width={38} />
             EduLoop
           </a>
-          <nav aria-label="Principal" class="menu">
+          <nav aria-label={t.app.navigation} class="menu">
             {MENU.map((m) => (
-              <a key={m.vista} href={m.href} aria-current={m.vista === activa ? 'page' : undefined}>
-                <Icono n={m.icono} />
-                <span>{m.texto}</span>
+              <a key={m.view} href={m.href} aria-current={m.view === active ? 'page' : undefined}>
+                <Icon n={m.icon} />
+                <span>{t.app.menu[m.view]}</span>
               </a>
             ))}
           </nav>
-          <ul class="contadores">
-            <li class="c-puntos">
-              <strong>{e.puntos.toLocaleString('es-CO')}</strong> {e.puntos === 1 ? 'punto' : 'puntos'}
+          <ul class="counters">
+            <li class="points-total">
+              <strong>{formatNumber(s.points)}</strong> {t.app.points(s.points)}
             </li>
-            {dias > 0 && (
+            {days > 0 && (
               <li>
-                <Icono n="racha" t={18} />
-                <strong>{dias}</strong>
-                <span class="oculto">{dias === 1 ? 'día seguido' : 'días seguidos'}</span>
+                <Icon n="streak" size={18} />
+                <strong>{days}</strong>
+                <span class="visually-hidden">{t.app.streak(days)}</span>
               </li>
             )}
-            {e.ajustes.vidas && (
-              <li class="vidas">
-                <Icono n="vida" t={18} />
-                <strong>{vidas}</strong>
-                <span class="oculto">{plural(vidas, 'vida', 'vidas').replace(/^\d+ /, '')}</span>
+            {s.settings.lives && (
+              <li class="lives">
+                <Icon n="life" size={18} />
+                <strong>{lives}</strong>
+                <span class="visually-hidden">{t.app.lives(lives)}</span>
               </li>
             )}
           </ul>
         </header>
       )}
-      <Problema />
-      {!enRonda && e.nube?.renovar === '' && vista !== 'cuenta' && <CuentaCortada />}
-      {!enRonda && <VersionNueva />}
-      <main id="contenido" tabIndex={-1} class={foco ? 'en-foco' : ''}>
-        <Contenido vista={vista === 'inicio' && indice.length === 1 ? 'm' : vista} id={vista === 'inicio' && indice.length === 1 ? indice[0]!.id : id} />
+      <Problem />
+      {!inSession && s.link?.refresh === '' && view !== 'account' && <AccountCut />}
+      {!inSession && <NewVersion />}
+      <main id="content" tabIndex={-1}>
+        <Content view={single ? 'm' : view} id={single ? course[0]!.id : id} />
       </main>
     </>
   );

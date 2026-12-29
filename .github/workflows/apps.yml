@@ -1,32 +1,32 @@
-name: Apps de Android y iPhone
+name: Android and iPhone apps
 on:
   push:
     branches: [main]
-    paths: [src/**, contenido/**, public/**, android/**, iphone/**, index.html, package*.json, capacitor.config.ts, vite.config.ts, pruebas/android/**, herramientas/*iphone*, .github/workflows/apps.yml]
+    paths: [src/**, content/**, public/**, android/**, iphone/**, index.html, package*.json, capacitor.config.ts, vite.config.ts, tests/android/**, tools/*iphone*, .github/workflows/apps.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  # Proyecto de Firebase de las cuentas. Vacío: las apps salen sin la opción de cuenta.
+  # Firebase project of the accounts ("nube" is cloud in Spanish). Empty: the apps come out without the account option.
   NUBE: ${{ vars.NUBE }}
 
 jobs:
   android:
-    name: Android (nivel ${{ matrix.nivel }})
+    name: Android (API ${{ matrix.api }})
     strategy:
       fail-fast: false
       matrix:
-        # Uno con el navegador interno viejo y otro reciente: dibujan distinto las franjas del sistema.
-        nivel: ['35', '37.0']
+        # One with the old inner browser and another with a recent one: they draw the system bars differently.
+        api: ['35', '37.0']
     concurrency:
-      group: android-${{ matrix.nivel }}-${{ github.ref }}
+      group: android-${{ matrix.api }}-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      HAY_FIRMA: ${{ secrets.FIRMA_ANDROID != '' }}
+      SIGNED: ${{ secrets.FIRMA_ANDROID != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,57 +39,58 @@ jobs:
           java-version: 21
           cache: gradle
       - run: npm ci
-      - name: Compilar la versión que se prueba
+      - name: Build the version to test
         run: |
           APP=1 npm run build
-          DEPURAR=1 npx cap sync android
+          DEBUG_APP=1 npx cap sync android
           (cd android && ./gradlew assembleRelease --console=plain)
-          cp android/app/build/outputs/apk/release/app-release.apk prueba.apk
-      - name: Permitir la aceleración del emulador
+          cp android/app/build/outputs/apk/release/app-release.apk test.apk
+      - name: Allow the emulator to use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Usar la app en un emulador
+      - name: Use the app on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.nivel }}
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: APK=$PWD/prueba.apk npx playwright test -c pruebas/android
+          script: APK=$PWD/test.apk npx playwright test -c tests/android
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pantallas-android-${{ matrix.nivel }}
+          name: screens-android-${{ matrix.api }}
           path: test-results
           retention-days: 14
-      - name: Compilar y firmar la versión que se entrega
-        if: env.HAY_FIRMA == 'true' && matrix.nivel == '35'
+      - name: Build and sign the version to release
+        if: env.SIGNED == 'true' && matrix.api == '35'
         env:
-          FIRMA: ${{ secrets.FIRMA_ANDROID }}
+          # The secret is "password:key in base64". "Firma" is signature in Spanish.
+          SIGNATURE: ${{ secrets.FIRMA_ANDROID }}
         run: |
-          export FIRMA_ARCHIVO="$RUNNER_TEMP/eduloop.p12"
-          export FIRMA_CLAVE="${FIRMA%%:*}"
-          echo "::add-mask::$FIRMA_CLAVE"
-          printf '%s' "${FIRMA#*:}" | base64 -d > "$FIRMA_ARCHIVO"
+          export SIGNING_FILE="$RUNNER_TEMP/eduloop.p12"
+          export SIGNING_PASSWORD="${SIGNATURE%%:*}"
+          echo "::add-mask::$SIGNING_PASSWORD"
+          printf '%s' "${SIGNATURE#*:}" | base64 -d > "$SIGNING_FILE"
           npx cap sync android
           (cd android && ./gradlew assembleRelease --console=plain)
-          mkdir -p entrega
-          cp android/app/build/outputs/apk/release/app-release.apk "entrega/eduloop-$(node -p "require('./package.json').version").apk"
-          rm "$FIRMA_ARCHIVO"
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs entrega/*.apk
+          mkdir -p release
+          cp android/app/build/outputs/apk/release/app-release.apk "release/eduloop-$(node -p "require('./package.json').version").apk"
+          rm "$SIGNING_FILE"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs release/*.apk
       - uses: actions/upload-artifact@v7
-        if: env.HAY_FIRMA == 'true' && matrix.nivel == '35'
+        if: env.SIGNED == 'true' && matrix.api == '35'
         with:
           name: apk
-          path: entrega
+          path: release
 
   iphone:
-    name: iPhone en Expo Go
-    # Los equipos con macOS tardan en asignarse: un envío nuevo no hace perder el turno.
-    # Se usan los de Intel porque los demás se quedan sin cupo y el trabajo se cancela sin empezar.
+    name: iPhone in Expo Go
+    # Machines with macOS take a while to be assigned: a new push doesn’t lose the place in the queue.
+    # The Intel ones are used because the others run out of slots and the job is canceled without starting.
     concurrency:
       group: iphone-${{ github.ref }}
     runs-on: macos-26-intel
@@ -107,28 +108,28 @@ jobs:
       - run: npm run iphone
       - run: npx tsc --noEmit
         working-directory: iphone
-      - name: Abrirla con Expo Go en un iPhone simulado
-        run: bash herramientas/probar-iphone.sh
-      - name: Pantallas en el registro
+      - name: Open it with Expo Go on a simulated iPhone
+        run: bash tools/try-iphone.sh
+      - name: Screens in the log
         if: always()
         run: |
           pip3 install --quiet --break-system-packages pillow
           python3 - <<'PY'
           import base64, glob, io
           from PIL import Image
-          for f in sorted(glob.glob('test-results/pantallas/*.png')):
+          for f in sorted(glob.glob('test-results/screens/*.png')):
               i = Image.open(f).convert('RGB'); i.thumbnail((900, 900)); b = io.BytesIO(); i.save(b, 'JPEG', quality=70)
-              print('FOTO', f.split('/')[-1], base64.b64encode(b.getvalue()).decode())
+              print('SCREEN', f.split('/')[-1], base64.b64encode(b.getvalue()).decode())
           PY
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pantallas-iphone
+          name: screens-iphone
           path: test-results
           retention-days: 14
 
   expo:
-    name: Publicar en Expo Go
+    name: Publish on Expo Go
     needs: iphone
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -137,9 +138,9 @@ jobs:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       EXPO_NO_TELEMETRY: 1
     steps:
-      - name: Falta el permiso
+      - name: The token is missing
         if: env.EXPO_TOKEN == ''
-        run: echo "::notice::La app de iPhone no se publica hasta guardar el secreto EXPO_TOKEN. La prueba en el iPhone simulado sí corrió."
+        run: echo "::notice::The iPhone app isn’t published until the EXPO_TOKEN secret is saved. The test on the simulated iPhone did run."
       - uses: actions/checkout@v7
         if: env.EXPO_TOKEN != ''
       - uses: actions/setup-node@v7
@@ -148,42 +149,42 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: '**/package-lock.json'
-      - name: Publicar
+      - name: Publish
         if: env.EXPO_TOKEN != ''
         run: |
           npm ci
           npm run iphone
           cd iphone
           npm ci
-          # Crea el proyecto en Expo la primera vez; después lo encuentra por su nombre.
+          # It creates the project on Expo the first time; after that it finds it by its name.
           npx --yes eas-cli@28.5.0 init --force --non-interactive
           npx --yes eas-cli@28.5.0 update --branch production --environment production --platform ios --message "EduLoop $(node -p "require('../package.json').version"), ${GITHUB_SHA::7}" --non-interactive
 
-  entregar:
-    name: Publicar la versión
+  release:
+    name: Publish the version
     needs: android
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
-      LISTO: ${{ secrets.FIRMA_ANDROID != '' && vars.NUBE != '' }}
+      READY: ${{ secrets.FIRMA_ANDROID != '' && vars.NUBE != '' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        if: env.LISTO == 'true'
+        if: env.READY == 'true'
         with:
           name: apk
-          path: entrega
-      - name: Crear la versión si todavía no existe
-        if: env.LISTO == 'true'
+          path: release
+      - name: Create the version if it doesn’t exist yet
+        if: env.READY == 'true'
         run: |
           V="v$(node -p "require('./package.json').version")"
-          if gh release view "$V" > /dev/null 2>&1; then echo "$V ya está publicada"; exit 0; fi
-          # La marca va en lo último de main: GitHub no deja ponerla en un envío anterior si después cambió un flujo.
-          { cat herramientas/nota-version.md; printf '\nCompilado con el código de %s.\n' "$GITHUB_SHA"; } > nota.md
-          gh release create "$V" entrega/*.apk --target main --title "EduLoop ${V#v}" --notes-file nota.md
-      - name: Falta algo
-        if: env.LISTO != 'true'
-        run: echo "::notice::El APK no se publica hasta guardar el secreto FIRMA_ANDROID y la variable NUBE. Las pruebas sí corrieron."
+          if gh release view "$V" > /dev/null 2>&1; then echo "$V is already published"; exit 0; fi
+          # The tag goes on the latest of main: GitHub doesn’t allow it on an earlier push if a workflow changed afterwards.
+          { cat tools/release-notes.md; printf '\nBuilt from the code of %s.\n' "$GITHUB_SHA"; } > notes.md
+          gh release create "$V" release/*.apk --target main --title "EduLoop ${V#v}" --notes-file notes.md
+      - name: Something is missing
+        if: env.READY != 'true'
+        run: echo "::notice::The APK isn’t published until the FIRMA_ANDROID secret and the NUBE variable are saved. The tests did run."

@@ -1,0 +1,7 @@
+title: Requisitos
+short: Requisitos
+description: Descubrir qué hace falta, escribirlo sin ambigüedad y decidir qué va primero.
+goals:
+  - Separar requisitos funcionales y no funcionales
+  - Escribir historias de usuario con criterios de aceptación
+  - Priorizar y negociar el alcance

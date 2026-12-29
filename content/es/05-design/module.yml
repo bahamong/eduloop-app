@@ -1,0 +1,7 @@
+title: Diseño
+short: Diseño
+description: Dar forma a la solución antes de construirla, con partes que se entiendan y se puedan cambiar.
+goals:
+  - Reconocer cohesión alta y acoplamiento bajo
+  - Leer los diagramas UML más usados
+  - Aplicar los principios SOLID y elegir una arquitectura

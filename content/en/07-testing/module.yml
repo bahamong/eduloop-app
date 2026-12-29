@@ -1,0 +1,7 @@
+title: Testing
+short: Testing
+description: Finding bugs before the users do, with well-chosen tests.
+goals:
+  - Tell the test levels apart and what each one looks for
+  - Choose cases with partitions and boundary values
+  - Apply TDD and understand what coverage measures

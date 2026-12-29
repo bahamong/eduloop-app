@@ -1,8 +1,0 @@
-<svg viewBox="0 0 360 210">
-<path class="d-l d-media" d="M180 34L300 176H60Z"/>
-<text class="d-t" x="180" y="22">Alcance</text>
-<text class="d-t" x="60" y="200">Tiempo</text>
-<text class="d-t" x="300" y="200">Costo</text>
-<text class="d-t" x="180" y="132">Calidad</text>
-<circle class="d-k" cx="180" cy="34" r="8"/><circle class="d-k" cx="300" cy="176" r="8"/><circle class="d-k" cx="60" cy="176" r="8"/>
-</svg>

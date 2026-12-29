@@ -1,0 +1,9 @@
+<svg viewBox="0 0 360 206">
+<path class="d-m" d="M178.3 8H181.7L231.6 66H128.4Z"/>
+<path class="d-a" d="M124.1 71H235.9L288.4 132H71.6Z"/>
+<path class="d-k" d="M67.3 137H292.7L346.8 200H13.2Z"/>
+<text class="d-n" x="180" y="56">{system}</text>
+<text class="d-t" x="180" y="107">{integration}</text>
+<text class="d-i" x="180" y="174">{unit}</text>
+<text class="d-t d-s" x="352" y="40" style="text-anchor:end">{slow}</text>
+</svg>

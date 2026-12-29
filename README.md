@@ -1,82 +1,98 @@
 # EduLoop
 
-Aprende el ciclo de vida del software en español, con lecciones cortas, ejercicios y repasos. Es gratis y funciona sin conexión. La cuenta es opcional y sirve para seguir en otro equipo donde ibas.
+Learn the software life cycle with short lessons, exercises and reviews, in English or in Spanish. It’s free and works offline. The account is optional: it lets you pick up on another device where you left off.
 
-**[Abrir EduLoop](https://bahamong.github.io/eduloop-app/)**
+**[Open EduLoop](https://bahamong.github.io/eduloop-app/)**
 
-![La pista de EduLoop: diez módulos alrededor de un velódromo](capturas/pista.png)
+![The EduLoop track: ten modules around a velodrome](screenshots/track.png)
 
-| La pista de noche | Una lección | Un ejercicio | El progreso |
+| The track at night | A lesson | An exercise | The progress |
 |---|---|---|---|
-| ![Pista en celular con tema oscuro](capturas/celular-pista.png) | ![Lección sobre diseño](capturas/celular-leccion.png) | ![Pregunta de opción múltiple](capturas/celular-ejercicio.png) | ![Puntos, aciertos y racha](capturas/celular-progreso.png) |
+| ![Track on a phone with the dark theme](screenshots/phone-track.png) | ![Lesson about design](screenshots/phone-lesson.png) | ![Multiple-choice question](screenshots/phone-exercise.png) | ![Points, right answers and streak](screenshots/phone-progress.png) |
 
-El avance que se ve en las capturas es un ejemplo.
+The progress in the screenshots is an example.
 
-## Qué hace
+## What it does
 
-- **Diez módulos y veinte lecciones**: proceso, modelos, agilidad, requisitos, diseño, construcción, pruebas, despliegue, mantenimiento y gestión. Cada módulo tiene nivel básico, nivel avanzado y examen.
-- **161 ejercicios de seis tipos**: elegir, ordenar, conectar, completar, clasificar y calcular. Se hacen con el dedo, el ratón o el teclado.
-- **Repaso espaciado**: lo que fallas vuelve al día siguiente, y luego a los 3, 7 y 16 días.
-- **Puntos, vidas y racha**, sin inventar rivales. Las vidas se pueden apagar.
-- **Glosario** de 88 términos, con enlace a la lección donde se explican.
-- **Para leer mejor**: tema claro y oscuro, alto contraste, tamaño de texto, letra para dislexia y lectura en voz alta.
-- **Tu avance en todos tus equipos**: con la misma cuenta, lo que haces en el teléfono aparece en el computador, y al revés. Si estabas sin conexión, se sincroniza al volver.
-- **Sin conexión** después de la primera visita. Si cierras a mitad de una práctica o un examen, retomas donde ibas.
+- **Ten modules and twenty lessons**: process, models, agility, requirements, design, construction, testing, deployment, maintenance and management. Each module has a basic level, an advanced level and an exam.
+- **161 exercises of six types**: choose, order, match, fill in, classify and calculate. They work with a finger, a mouse or a keyboard.
+- **English and Spanish**: the language is chosen in **Settings** and changes everything, from the lessons to the messages. You can change it halfway through an exam without losing your answers.
+- **Spaced review**: what you miss comes back the next day, and then after 3, 7 and 16 days.
+- **Points, lives and a streak**, without made-up rivals. Lives can be turned off.
+- **A glossary** of 88 terms, each with a link to the lesson that explains it.
+- **Easier reading**: light and dark themes, high contrast, text size, a font for dyslexia and reading aloud.
+- **Your progress on all your devices**: with the same account, what you do on your phone shows up on your computer, and the other way round. If you were offline, it syncs when you’re back.
+- **Offline** after the first visit. If you close it halfway through a practice or an exam, you resume where you were.
 
-## Cómo tenerla
+## How to get it
 
-| Dónde | Cómo |
+| Where | How |
 |---|---|
-| Navegador | Abre [bahamong.github.io/eduloop-app](https://bahamong.github.io/eduloop-app/). |
-| Android | Baja el archivo APK de [Releases](https://github.com/bahamong/eduloop-app/releases), ábrelo y acepta instalarlo. |
-| iPhone y iPad | Ábrela en Safari, toca **Compartir** y luego **Agregar a inicio**. Sirve en cualquier iPhone, gratis. [Pasos](https://bahamong.github.io/eduloop-app/#/iphone) |
-| iPhone con Expo Go | Abre [Expo Go](https://apps.apple.com/app/expo-go/id982107779) con la cuenta de Expo dueña del proyecto. Expo no deja que otras cuentas lo abran ahí. |
-| Moodle u otra aula virtual | Sube el [paquete SCORM 1.2](https://bahamong.github.io/eduloop-app/eduloop-scorm-1.2.zip). Guarda el avance de cada estudiante y entrega la nota del examen. |
+| Browser | Open [bahamong.github.io/eduloop-app](https://bahamong.github.io/eduloop-app/). |
+| Android | Download the APK file from [Releases](https://github.com/bahamong/eduloop-app/releases), open it and allow the installation. |
+| iPhone and iPad | Open it in Safari, tap **Share** and then **Add to Home Screen**. It works on any iPhone, for free. [Steps](https://bahamong.github.io/eduloop-app/#/iphone) |
+| iPhone with Expo Go | Open [Expo Go](https://apps.apple.com/app/expo-go/id982107779) with the Expo account that owns the project. Expo doesn’t let other accounts open it there. |
+| Moodle or another learning platform | Upload the SCORM 1.2 package, in [English](https://bahamong.github.io/eduloop-app/eduloop-scorm-1.2-en.zip) or in [Spanish](https://bahamong.github.io/eduloop-app/eduloop-scorm-1.2.zip). It keeps each student’s progress and hands in the exam grade. |
 
-## Tus datos
+## Your data
 
-Sin cuenta, el avance, el nombre y la foto se quedan en tu equipo. Para pasarlos a otro, guárdalos en un archivo desde **Ajustes** y ábrelo allá.
+Without an account, your progress, name and photo stay on your device. To take them to another one, save them to a file from **Settings** and open it there.
 
-Si creas una cuenta, el correo, el nombre, la foto y el avance se guardan en Firebase, un servicio de Google. Cada persona solo puede leer lo suyo ([reglas](nube/firestore.rules)), no se usan para publicidad ni estadísticas, y la cuenta se borra con todo lo que guarda desde la misma aplicación.
+If you create an account, your email, name, photo and progress are stored in Firebase, a Google service. Each person can only read their own ([rules](cloud/firestore.rules)), they aren’t used for ads or statistics, and the account can be deleted from the app itself, with everything it stores.
 
-Además, otra empresa recibe algo en estos casos: GitHub ve la dirección IP de quien abre la página, como cualquier sitio web; Expo ve la de quien abre la app en Expo Go; y si el navegador solo tiene voces en Internet, el texto de la lección que decides escuchar pasa por ese servicio. La aplicación lo avisa en ese momento.
+Another company also receives something in these cases: GitHub sees the IP address of whoever opens the page, like any website; Expo sees the one of whoever opens the app in Expo Go; and if the browser only has voices on the internet, the text of the lesson you choose to listen to goes through that service. The app tells you when that happens.
 
-## De dónde sale el contenido
+## Where the content comes from
 
-Los textos y los ejercicios se escribieron para este curso. Cada lección cita al final sus fuentes: SWEBOK, normas ISO/IEC, la Guía de Scrum, el Manifiesto Ágil, ISTQB, DORA y los informes oficiales de los casos reales, entre otras. La lista completa está en [`contenido/fuentes.yml`](contenido/fuentes.yml).
+The texts and the exercises were written for this course. Each lesson ends with its sources: SWEBOK, ISO/IEC standards, the Scrum Guide, the Agile Manifesto, ISTQB, DORA and the official reports of the real cases, among others. The whole list is in [`content/en/sources.yml`](content/en/sources.yml).
 
-Las cifras de los ejercicios son ejemplos para practicar. Los minutos de cada lección son un cálculo: 180 palabras por minuto y medio minuto por ejercicio.
+The figures in the exercises are examples to practice with. The minutes of each lesson are an estimate: 180 words per minute and half a minute per exercise.
 
-## Cómo se ejecuta
+## How to run it
 
-Hace falta [Node.js](https://nodejs.org) 24 o más nuevo.
+You need [Node.js](https://nodejs.org) 24 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-| Orden | Qué hace |
+| Command | What it does |
 |---|---|
-| `npm run build` | Arma el sitio en `dist/` |
-| `npm run preview` | Muestra el sitio armado en `http://localhost:4173` |
-| `npm run contenido` | Revisa lecciones, ejercicios y fuentes |
-| `npm test` | Pruebas de las reglas: corrección, vidas, repaso, exámenes y datos guardados |
-| `npm run test:navegador` | Pruebas de uso en un navegador, con el sitio ya armado |
-| `npm run test:cuenta` | Pruebas de la cuenta y la sincronización con un Firebase simulado en tu equipo. Pide Java 25 |
-| `npm run peso` | Falla si el sitio pesa más de lo permitido |
-| `npm run scorm` | Crea el paquete para aulas virtuales |
-| `npm run android` | Copia el sitio al proyecto de `android/` |
-| `npm run iphone` | Mete el sitio en la app de `iphone/`, que se abre con `npx expo start` |
+| `npm run build` | Builds the site in `dist/` |
+| `npm run preview` | Shows the built site at `http://localhost:4173` |
+| `npm run typecheck` | Checks the types |
+| `npm run content` | Checks the lessons, exercises and sources, and that both languages match |
+| `npm test` | Tests the rules: grading, lives, review, exams and saved data |
+| `npm run test:browser` | Tests the app in a browser, with the site already built |
+| `npm run test:account` | Tests the account and the syncing with a simulated Firebase on your computer. It needs Java 25 |
+| `npm run size` | Fails if the site weighs more than allowed |
+| `npm run scorm` | Creates the packages for learning platforms |
+| `npm run screenshots` | Takes the screenshots of this page again |
+| `npm run android` | Copies the site to the project in `android/` |
+| `npm run iphone` | Puts the site inside the app in `iphone/`, which opens with `npx expo start` |
 
-Las cuentas necesitan un proyecto de Firebase, que es gratis. Su configuración va en la variable `NUBE`; sin ella, todo funciona igual pero sin la opción de cuenta. Los pasos están en [`nube/LEEME.md`](nube/LEEME.md).
+Accounts need a Firebase project, which is free. Its configuration goes in the `NUBE` variable; without it everything works the same, only without the account option. The steps are in [`cloud/README.md`](cloud/README.md).
 
-Para cambiar o agregar lecciones no hace falta programar: están en texto dentro de [`contenido/`](contenido), y [`contenido/LEEME.md`](contenido/LEEME.md) explica el formato.
+You don’t need to program to change or add lessons: they are text files inside [`content/`](content), and [`content/README.md`](content/README.md) explains the format.
 
-Cada cambio en `main` pasa por todas las pruebas en GitHub. Si algo falla, no se publica.
+| Folder | What it has |
+|---|---|
+| `src/core` | The rules of the game, without anything of the browser |
+| `src/i18n` | The texts of the interface in each language |
+| `src/views`, `src/components` | The screens and their parts |
+| `src/platform` | What changes between the web, Android, iPhone and a learning platform |
+| `src/cloud`, `cloud` | The account and the syncing, and the rules of the database |
+| `content` | The course: lessons, exercises, glossary, sources and diagrams |
 
-## Origen
+Every change in `main` goes through all the tests on GitHub. If anything fails, it isn’t published.
 
-EduLoop nació como un proyecto académico en equipo en la Universidad de los Llanos, en Colombia. Esta versión se rehízo desde cero.
+### Names in Spanish that remain
 
-Código y contenido con licencia [MIT](LICENSE). Las letras Archivo y OpenDyslexic tienen licencia SIL OFL.
+EduLoop was in Spanish until version 2.1. The names of the data it saves are still in Spanish (`puntos` is points, `vidas` is lives), because they are already in people’s browsers, files and accounts. Only [`src/core/saved.ts`](src/core/saved.ts) knows them; the rest of the code uses English names. Old links, like `#/leer/proceso-b`, still work.
+
+## Origin
+
+EduLoop started as a team project at Universidad de los Llanos, in Colombia. This version was rebuilt from scratch.
+
+Code and content under the [MIT](LICENSE) license. The Archivo and OpenDyslexic fonts are under the SIL OFL license.

@@ -1,7 +1,0 @@
-titulo: Pruebas
-corto: Pruebas
-descripcion: Encontrar errores antes que los usuarios, con pruebas bien elegidas.
-objetivos:
-  - Distinguir los niveles de prueba y qué busca cada uno
-  - Elegir casos con particiones y valores límite
-  - Aplicar TDD y entender qué mide la cobertura

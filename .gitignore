@@ -1,6 +1,6 @@
 node_modules/
 dist/
-salida/
+output/
 test-results/
 playwright-report/
 .env*
@@ -10,7 +10,8 @@ playwright-report/
 *.jks
 *.keystore
 firma-android.txt
+android-signing.txt
 .expo/
 iphone/web.ts
-iphone/icono.png
+iphone/icon.png
 iphone/expo-env.d.ts

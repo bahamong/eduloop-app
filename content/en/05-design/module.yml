@@ -1,0 +1,7 @@
+title: Design
+short: Design
+description: Giving shape to the solution before building it, with parts that can be understood and changed.
+goals:
+  - Recognize high cohesion and low coupling
+  - Read the most widely used UML diagrams
+  - Apply the SOLID principles and choose an architecture

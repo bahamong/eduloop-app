@@ -1,0 +1,9 @@
+<svg viewBox="0 0 360 250">
+<rect class="d-a" x="50" y="2" width="260" height="46" rx="8"/><text class="d-t" x="180" y="22">{presentation}</text><text class="d-t d-s" x="180" y="40">{presentation-note}</text>
+<path class="d-l" d="M180 50L180.0 61.0"/><path class="d-f" d="M180.0 67.0L185.0 57.8L175.0 57.8Z"/>
+<rect class="d-k" x="50" y="68" width="260" height="46" rx="8"/><text class="d-i" x="180" y="88">{logic}</text><text class="d-i d-s" x="180" y="106">{logic-note}</text>
+<path class="d-l" d="M180 116L180.0 127.0"/><path class="d-f" d="M180.0 133.0L185.0 123.8L175.0 123.8Z"/>
+<rect class="d-a" x="50" y="134" width="260" height="46" rx="8"/><text class="d-t" x="180" y="154">{access}</text><text class="d-t d-s" x="180" y="172">{access-note}</text>
+<path class="d-l" d="M180 182L180.0 193.0"/><path class="d-f" d="M180.0 199.0L185.0 189.8L175.0 189.8Z"/>
+<rect class="d-c" x="50" y="200" width="260" height="46" rx="8"/><text class="d-t" x="180" y="228">{database}</text>
+</svg>
